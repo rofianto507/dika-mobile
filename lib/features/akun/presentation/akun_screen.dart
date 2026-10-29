@@ -12,6 +12,7 @@ import '../../pos/presentation/keranjang_controller.dart';
 import '../../printer/data/printer_settings.dart';
 import '../../sesi/data/sesi_models.dart';
 import '../../sesi/presentation/sesi_controller.dart';
+import 'buka_tautan.dart';
 
 class AkunScreen extends ConsumerWidget {
   const AkunScreen({super.key});
@@ -63,6 +64,20 @@ class AkunScreen extends ConsumerWidget {
                         title: const Text('Ganti password'),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () => context.push('/ganti-password'),
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(Icons.privacy_tip_outlined),
+                        title: const Text('Kebijakan privasi'),
+                        trailing: const Icon(Icons.open_in_new, size: 18),
+                        onTap: () => bukaTautan(context, AppConfig.urlKebijakanPrivasi),
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: Icon(Icons.delete_forever_outlined, color: Theme.of(context).colorScheme.error),
+                        title: Text('Hapus akun', style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => context.push('/hapus-akun'),
                       ),
                       const Divider(height: 1),
                       ListTile(

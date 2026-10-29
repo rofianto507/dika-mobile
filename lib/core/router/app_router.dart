@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/akun/presentation/akun_screen.dart';
 import '../../features/akun/presentation/ganti_password_screen.dart';
+import '../../features/akun/presentation/hapus_akun_screen.dart';
 import '../../features/auth/presentation/auth_controller.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/splash_screen.dart';
@@ -68,6 +69,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, s) => DetailTransaksiScreen(id: int.parse(s.pathParameters['id']!)),
       ),
       GoRoute(path: '/ganti-password', builder: (_, _) => const GantiPasswordScreen()),
+      GoRoute(path: '/hapus-akun', builder: (_, _) => const HapusAkunScreen()),
       GoRoute(path: '/printer', builder: (_, _) => const PengaturanPrinterScreen()),
     ],
   );

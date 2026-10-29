@@ -1,9 +1,12 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Printer Bluetooth: izin lama untuk Android <= 11, izin baru (CONNECT) untuk Android 12+ -->
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <!-- Aplikasi hanya terhubung ke printer yang sudah dipasangkan; izin pemindaian dari plugin tidak dipakai -->
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" tools:node="remove" />
     <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
     <application
         android:label="DIKA Kasir"
@@ -46,6 +49,11 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- Membuka tautan web (kebijakan privasi) di browser -->
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="https"/>
         </intent>
     </queries>
 </manifest>

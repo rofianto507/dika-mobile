@@ -41,6 +41,15 @@ class AuthRepository {
 
   Future<void> hapusTokenLokal() => _tokens.clear();
 
+  /// Hapus akun dari aplikasi. Mengembalikan true bila akun langsung dihapus (kasir);
+  /// false bila hanya permintaan yang dicatat (pemilik usaha, diproses pengelola).
+  Future<bool> hapusAkun(String password, {String? alasan}) async {
+    final data = await _api.post('akun/hapus', {'password': password, if (alasan != null && alasan.isNotEmpty) 'alasan': alasan});
+    final dihapus = (data is Map && data['dihapus'] == true);
+    if (dihapus) await _tokens.clear();
+    return dihapus;
+  }
+
   Future<void> gantiPassword(String lama, String baru) async {
     await _api.post('auth/password', {'password_lama': lama, 'password_baru': baru});
   }

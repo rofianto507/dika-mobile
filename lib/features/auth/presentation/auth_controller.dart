@@ -42,6 +42,13 @@ class AuthController extends AsyncNotifier<Profil?> {
     state = const AsyncData(null);
   }
 
+  /// Hapus akun. true = akun kasir sudah dihapus dan aplikasi kembali ke layar login.
+  Future<bool> hapusAkun(String password, {String? alasan}) async {
+    final dihapus = await _repo.hapusAkun(password, alasan: alasan);
+    if (dihapus) state = const AsyncData(null);
+    return dihapus;
+  }
+
   void _sesiLoginHabis() {
     if (state.value == null) return;
     _repo.hapusTokenLokal();

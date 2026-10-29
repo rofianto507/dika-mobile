@@ -12,6 +12,11 @@ class AppConfig {
 
   static const String apiBaseUrl = '$host/api/v2/';
 
+  /// Halaman publik (juga dicantumkan di Google Play)
+  static const String urlKebijakanPrivasi = '$host/kebijakan-privasi';
+  static const String urlHapusAkun = '$host/hapus-akun';
+  static const String urlDukungan = '$host/dukungan';
+
   /// Foto produk/kategori disimpan relatif terhadap folder `app/` di server
   static const String fileBaseUrl = '$host/app/';
 
