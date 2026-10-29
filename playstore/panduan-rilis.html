@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panduan Rilis DIKA Kasir ke Google Play</title>
+<style>
+  :root { --biru:#1b7fd1; --gelap:#14304a; --bg:#f4f7fb; --garis:#dbe4ee; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color:#243447; margin:0; padding:24px; line-height:1.6; }
+  .wrap { max-width: 900px; margin: 0 auto; }
+  h1 { color: var(--gelap); margin: 0 0 4px; font-size: 26px; }
+  .sub { color:#667788; margin: 0 0 20px; font-size: 14px; }
+  .card { background:#fff; border:1px solid var(--garis); border-radius:12px; padding:18px 20px; margin-bottom:18px; }
+  .card h2 { margin:0 0 8px; font-size:18px; color:var(--gelap); }
+  .card h3 { margin:16px 0 4px; font-size:15px; color:var(--gelap); }
+  .kemajuan { position:sticky; top:0; background:var(--gelap); color:#fff; border-radius:10px; padding:10px 16px; margin-bottom:18px; font-size:14px; z-index:5; display:flex; justify-content:space-between; align-items:center; }
+  .bar { height:8px; background:#2c4a66; border-radius:4px; width:200px; overflow:hidden; }
+  .bar i { display:block; height:100%; background:#4fc3f7; width:0; transition:width .2s; }
+  label.cek { display:flex; gap:10px; align-items:flex-start; padding:5px 0; cursor:pointer; }
+  label.cek input { margin-top:5px; width:17px; height:17px; flex:none; }
+  label.cek.sudah span { color:#2e7d4f; }
+  .tag { display:inline-block; font-size:11px; font-weight:700; border-radius:10px; padding:1px 8px; margin-right:6px; vertical-align:1px; }
+  .tag.siap { background:#e1f4e7; color:#1f7a3f; }
+  .tag.tugas { background:#fff0d6; color:#a35f00; }
+  pre { background:#0f2233; color:#d7ecff; padding:12px 14px; border-radius:8px; overflow:auto; font-size:13px; position:relative; }
+  pre button { position:absolute; top:8px; right:8px; background:#2c6ea8; color:#fff; border:0; border-radius:6px; padding:3px 9px; font-size:12px; cursor:pointer; }
+  code { background:#eef2f6; padding:1px 5px; border-radius:4px; font-size:13px; }
+  pre code { background:none; padding:0; }
+  table { border-collapse:collapse; width:100%; font-size:14px; margin:8px 0; }
+  th, td { border:1px solid var(--garis); padding:8px 10px; text-align:left; vertical-align:top; }
+  th { background:#eef4fa; }
+  .catatan { background:#eef6ff; border-left:4px solid var(--biru); padding:10px 14px; border-radius:6px; margin:12px 0; font-size:14px; }
+  .peringatan { background:#fff4e5; border-left:4px solid #e08a00; padding:10px 14px; border-radius:6px; margin:12px 0; font-size:14px; }
+  a { color:var(--biru); }
+  ul, ol { padding-left:22px; } li { margin:3px 0; }
+  .tombol { background:var(--biru); color:#fff; border:0; border-radius:8px; padding:6px 12px; font:inherit; font-size:13px; cursor:pointer; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Panduan Rilis DIKA Kasir ke Google Play</h1>
+  <p class="sub">Status per 29 Oktober 2026. <span class="tag siap">SIAP</span> sudah disiapkan di repo/server, <span class="tag tugas">TUGAS ANDA</span> perlu Anda kerjakan. Centang kotak untuk mencatat kemajuan; centangan tersimpan di browser ini. Dirujuk dari pengalaman rilis Tarombo (<code>D:\FLUT\TaromboMobile\playstore</code>). Teks listing ada di <a href="listing.html">listing.html</a>.</p>
+
+  <div class="kemajuan"><span id="ket">0 dari 0 langkah selesai</span><div class="bar"><i id="isi"></i></div></div>
+
+  <div class="card">
+    <h2>Tahap 0 &mdash; Akun dan prasyarat</h2>
+    <label class="cek"><input type="checkbox" data-id="a1"><span><span class="tag tugas">TUGAS ANDA</span><b>Akun Google Play Console</b> (biaya sekali bayar US$25). Nama pengembang di semua tempat: <b>CV Sel Studio</b>.</span></label>
+    <label class="cek"><input type="checkbox" data-id="a2"><span><span class="tag tugas">TUGAS ANDA</span><b>Jenis akun.</b> Akun <b>Organisasi</b> butuh nomor D-U-N-S (verifikasi bisa berhari-hari) dan bebas syarat uji tertutup. Akun <b>Personal</b> (dibuat setelah 13 Nov 2023): wajib <b>closed test minimal 12 tester selama 14 hari berturut-turut</b> sebelum boleh mengajukan produksi, dan jumlah tester tidak boleh turun di bawah 12 selama periode itu. Aturan ini sering berubah &mdash; cek di Play Console &rsaquo; Dashboard.</span></label>
+    <label class="cek"><input type="checkbox" data-id="a3" checked disabled><span><span class="tag siap">SIAP</span>Application ID <code>id.selstudio.dikamobile</code>. <b>Tidak bisa diubah setelah dipublikasikan.</b></span></label>
+    <label class="cek"><input type="checkbox" data-id="a4" checked disabled><span><span class="tag siap">SIAP</span><b>Target SDK 36</b> (Android 16) &mdash; syarat Play untuk aplikasi baru dan pembaruan (batas 31 Agustus 2026). Aplikasi 64-bit, <code>minSdk 24</code>.</span></label>
+    <label class="cek"><input type="checkbox" data-id="a5" checked disabled><span><span class="tag siap">SIAP</span>Nama aplikasi di perangkat: <b>DIKA Kasir</b>.</span></label>
+  </div>
+
+  <div class="card">
+    <h2>Tahap 1 &mdash; Kunci penandatangan</h2>
+    <p>Play memakai <b>Play App Signing</b>: Anda menandatangani AAB dengan <i>upload key</i>, Google memegang kunci rilis.</p>
+    <label class="cek"><input type="checkbox" data-id="b1" checked disabled><span><span class="tag siap">SIAP</span>Upload key: <code>D:\FLUT\dika-release.jks</code> (alias <code>dika</code>); password di <code>android/key.properties</code> (di-ignore git). Sidik jari SHA-256: <code>EF:67:7E:35:47:BD:10:15:36:E9:E7:5E:D0:87:5D:E5:4F:F8:2F:0A:62:8A:7F:32:EB:FC:4C:AC:CE:EA:DA:BD</code></span></label>
+    <label class="cek"><input type="checkbox" data-id="b2"><span><span class="tag tugas">TUGAS ANDA</span><b>Cadangkan</b> <code>.jks</code> dan passwordnya di tempat aman (password manager / drive terenkripsi), bukan di repo. Bila hilang, Anda harus meminta reset upload key lewat Google.</span></label>
+    <label class="cek"><input type="checkbox" data-id="b3" checked disabled><span><span class="tag siap">SIAP</span>Build rilis menolak berjalan tanpa <code>key.properties</code>, jadi tidak mungkin tertanda kunci debug.</span></label>
+    <div class="peringatan">Jangan memakai keystore proyek lain (<code>upload-keystore.jks</code> milik Tarombo).</div>
+  </div>
+
+  <div class="card">
+    <h2>Tahap 2 &mdash; Build AAB</h2>
+    <pre><button onclick="salinPre(this)">Salin</button><code>cd D:\FLUT\dika-mobile
+flutter clean
+flutter pub get
+flutter build appbundle --release</code></pre>
+    <p>Hasil: <code>build\app\outputs\bundle\release\app-release.aab</code>. AAB versi <b>1.2.0+3</b> sudah dibuat dan disalin ke <code>release\DIKA-Kasir-1.2.0+3.aab</code> (58 MB, tertanda upload key, target SDK 36, tanpa izin BLUETOOTH_SCAN).</p>
+    <ul>
+      <li>Versi di <code>pubspec.yaml</code>: <code>1.2.0+3</code> &rarr; <code>1.2.0</code> nama versi, <code>+3</code> = <b>versionCode</b>. Setiap upload ke Play harus menaikkan angka setelah <code>+</code>.</li>
+      <li>Server API default <code>https://dika.siivais.com</code> (<code>lib/core/config/app_config.dart</code>); tidak perlu <code>--dart-define</code>.</li>
+    </ul>
+    <label class="cek"><input type="checkbox" data-id="c1" checked disabled><span><span class="tag siap">SIAP</span>AAB 1.2.0+3 dibuat dan diperiksa tanda tangannya.</span></label>
+    <label class="cek"><input type="checkbox" data-id="c2"><span><span class="tag tugas">TUGAS ANDA</span><b>Uji build rilis di HP asli</b> (<code>flutter build apk --release</code>, pasang): login, buka sesi, jual, bayar, cetak struk, ganti password, hapus akun.</span></label>
+  </div>
+
+  <div class="card">
+    <h2>Tahap 3 &mdash; Halaman web dan kebijakan (di dika.siivais.com)</h2>
+    <table>
+      <tr><th>Item</th><th>URL / lokasi</th><th>Status</th></tr>
+      <tr><td>Kebijakan Privasi</td><td><a href="https://dika.siivais.com/kebijakan-privasi">dika.siivais.com/kebijakan-privasi</a></td><td>&#10003; live</td></tr>
+      <tr><td>Hapus Akun (web, wajib untuk Data safety)</td><td><a href="https://dika.siivais.com/hapus-akun">dika.siivais.com/hapus-akun</a></td><td>&#10003; live, formulir mencatat permintaan</td></tr>
+      <tr><td>Dukungan</td><td><a href="https://dika.siivais.com/dukungan">dika.siivais.com/dukungan</a></td><td>&#10003; live</td></tr>
+      <tr><td>Hapus akun di dalam aplikasi</td><td>Akun &rsaquo; Hapus Akun</td><td>&#10003; ada (kasir langsung; pemilik usaha dicatat)</td></tr>
+      <tr><td>Memproses permintaan</td><td>Back-office &rsaquo; Master Data &rsaquo; <b>Permintaan Hapus Akun</b> (super admin)</td><td>&#10003; ada</td></tr>
+    </table>
+    <label class="cek"><input type="checkbox" data-id="d1"><span><span class="tag tugas">TUGAS ANDA</span>Buka ketiga URL dari HP <b>tanpa login</b> sebelum mengisi formulir Play Console.</span></label>
+    <label class="cek"><input type="checkbox" data-id="d2"><span><span class="tag tugas">TUGAS ANDA</span>Pantau menu <i>Permintaan Hapus Akun</i> secara berkala; janji di kebijakan privasi: maksimal <b>30 hari</b>.</span></label>
+  </div>
+
+  <div class="card">
+    <h2>Tahap 4 &mdash; Akun uji untuk reviewer (App access)</h2>
+    <p>Aplikasi butuh login, jadi reviewer harus bisa masuk. Play Console &rsaquo; <i>App content &rsaquo; App access</i> &rarr; "All or some functionality is restricted", lalu isi username, password, dan petunjuk.</p>
+    <label class="cek"><input type="checkbox" data-id="e1"><span><span class="tag tugas">TUGAS ANDA</span>Pakai mitra uji (<b>MITRA UJI SEL</b>, harus <b>aktif</b>) dan akun kasir uji. <b>Ganti password kasir uji dengan password yang kuat</b> sebelum dikirim ke Google; jangan ubah atau hapus akun itu selama masa review.</span></label>
+    <label class="cek"><input type="checkbox" data-id="e2"><span><span class="tag tugas">TUGAS ANDA</span>Pastikan outlet uji punya produk, shift, dan metode bayar agar semua layar terisi.</span></label>
+    <label class="cek"><input type="checkbox" data-id="e3"><span><span class="tag tugas">TUGAS ANDA</span>Kredensial hanya diketik di Play Console &mdash; <b>jangan ditulis di repo</b>.</span></label>
+    <h3>Petunjuk untuk reviewer (salin)</h3>
+    <pre><button onclick="salinPre(this)">Salin</button><code>Login dengan username dan password di atas. Buka sesi (pilih shift), tambahkan produk ke keranjang, lalu bayar tunai. Izin Bluetooth hanya untuk mencetak struk ke printer dan bersifat opsional.</code></pre>
+  </div>
+
+  <div class="card">
+    <h2>Tahap 5 &mdash; Grafis dan screenshot</h2>
+    <table>
+      <tr><th>Aset</th><th>Syarat Play</th><th>Berkas</th></tr>
+      <tr><td>Ikon</td><td>PNG 512&times;512, &le;1 MB</td><td><code>playstore/graphics/ikon-512.png</code> &#10003;</td></tr>
+      <tr><td>Feature graphic</td><td>1024&times;500, tanpa alpha</td><td><code>playstore/graphics/feature-graphic-1024x500.png</code> &#10003;</td></tr>
+      <tr><td>Screenshot HP</td><td>2&ndash;8 gambar, sisi 320&ndash;3840 px, rasio maks 2:1</td><td><b>Tugas Anda</b></td></tr>
+    </table>
+    <p>Buat ulang ikon dan feature graphic: <code>python scripts/gen_playstore_graphics.py</code></p>
+    <h3>Screenshot (dari aplikasi rilis di HP asli, akun mitra uji)</h3>
+    <p>Rekomendasi 1080&times;2400, urutan: (1) login, (2) buka sesi/pilih shift, (3) layar kasir dengan produk, (4) keranjang, (5) pembayaran, (6) struk/selesai, (7) riwayat transaksi, (8) layar Akun yang menampilkan Kebijakan Privasi dan Hapus Akun.</p>
+    <pre><button onclick="salinPre(this)">Salin</button><code>adb exec-out screencap -p &gt; s1.png</code></pre>
+    <label class="cek"><input type="checkbox" data-id="f1"><span><span class="tag tugas">TUGAS ANDA</span>Pakai <b>data demo</b> (produk dan pelanggan contoh); jangan tampilkan data usaha atau pelanggan sungguhan.</span></label>
+    <label class="cek"><input type="checkbox" data-id="f2"><span><span class="tag tugas">TUGAS ANDA</span>Tanpa notifikasi pribadi di bilah status; tampilkan UI asli, tanpa logo Play/Google/Android dan tanpa klaim seperti "#1".</span></label>
+  </div>
+
+  <div class="card">
+    <h2>Tahap 6 &mdash; Isi Play Console</h2>
+    <p>Buat aplikasi: bahasa default <b>Indonesia (id-ID)</b>, jenis <i>App</i>, <i>Free</i>.</p>
+    <h3>A. Dashboard &rsaquo; "Set up your app" (detail di <a href="listing.html">listing.html</a>)</h3>
+    <label class="cek"><input type="checkbox" data-id="g1"><span>App access (Tahap 4)</span></label>
+    <label class="cek"><input type="checkbox" data-id="g2"><span>Ads &rarr; <b>Tidak ada iklan</b></span></label>
+    <label class="cek"><input type="checkbox" data-id="g3"><span>Content rating (kuesioner IARC)</span></label>
+    <label class="cek"><input type="checkbox" data-id="g4"><span>Target audience &rarr; <b>18+</b></span></label>
+    <label class="cek"><input type="checkbox" data-id="g5"><span>Data safety (tabel di listing.html; isi URL hapus akun)</span></label>
+    <label class="cek"><input type="checkbox" data-id="g6"><span>Government apps &rarr; Bukan &middot; Financial features &rarr; Tidak ada &middot; Health &rarr; Tidak ada &middot; News &rarr; Bukan</span></label>
+    <label class="cek"><input type="checkbox" data-id="g7"><span>Privacy policy URL</span></label>
+    <h3>B. Main store listing</h3>
+    <label class="cek"><input type="checkbox" data-id="g8"><span>Teks dan grafis dari <a href="listing.html">listing.html</a></span></label>
+    <h3>C. Release</h3>
+    <label class="cek"><input type="checkbox" data-id="g9"><span><i>Testing &rsaquo; Internal testing</i>: unggah AAB, tambahkan email Anda sebagai tester, pasang lewat link, uji. Terima <b>Play App Signing</b> pada upload pertama.</span></label>
+    <label class="cek"><input type="checkbox" data-id="g10"><span><i>Closed testing</i> (akun Personal: 12 tester &times; 14 hari), lalu <i>Production &rsaquo; Create release</i>.</span></label>
+  </div>
+
+  <div class="card">
+    <h2>Tahap 7 &mdash; Pengajuan dan setelahnya</h2>
+    <ul>
+      <li>Review pertama biasanya 1&ndash;7 hari (bisa lebih untuk akun baru).</li>
+      <li>Periksa <i>Policy status</i> dan email Play Console; bila ditolak, perbaiki sesuai alasan lalu kirim ulang.</li>
+      <li>Tiap pembaruan: naikkan <code>versionCode</code>, build AAB, upload, tulis catatan rilis.</li>
+      <li>Cek <i>Pre-launch report</i> untuk crash dan masalah aksesibilitas.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Daftar cek sebelum menekan "Send for review"</h2>
+    <label class="cek"><input type="checkbox" data-id="z1"><span>AAB ditandatangani upload key dan versionCode benar</span></label>
+    <label class="cek"><input type="checkbox" data-id="z2"><span>Build rilis diuji di HP asli: login, buka sesi, jual, cetak struk, ganti password, hapus akun</span></label>
+    <label class="cek"><input type="checkbox" data-id="z3"><span>3 URL (privasi, hapus akun, dukungan) terbuka tanpa login</span></label>
+    <label class="cek"><input type="checkbox" data-id="z4"><span>Nama pengembang konsisten: CV Sel Studio (Play Console, kebijakan privasi, listing)</span></label>
+    <label class="cek"><input type="checkbox" data-id="z5"><span>Akun reviewer berfungsi, mitra uji aktif, password kuat</span></label>
+    <label class="cek"><input type="checkbox" data-id="z6"><span>Screenshot memakai data demo</span></label>
+    <label class="cek"><input type="checkbox" data-id="z7"><span>Data safety cocok dengan perilaku aplikasi dan kebijakan privasi</span></label>
+    <label class="cek"><input type="checkbox" data-id="z8"><span>Cadangan <code>dika-release.jks</code> tersimpan aman</span></label>
+    <p style="margin-top:14px"><button class="tombol" onclick="atur()">Hapus semua centangan</button></p>
+  </div>
+</div>
+
+<script>
+var KUNCI = 'dika-panduan-rilis';
+function muat() { try { return JSON.parse(localStorage.getItem(KUNCI) || '{}'); } catch (e) { return {}; } }
+function simpan(o) { try { localStorage.setItem(KUNCI, JSON.stringify(o)); } catch (e) {} }
+function hitung() {
+  var semua = document.querySelectorAll('label.cek input'), jadi = 0;
+  semua.forEach(function (c) { if (c.checked) jadi++; c.closest('label').classList.toggle('sudah', c.checked); });
+  document.getElementById('ket').textContent = jadi + ' dari ' + semua.length + ' langkah selesai';
+  document.getElementById('isi').style.width = (semua.length ? jadi * 100 / semua.length : 0) + '%';
+}
+function atur() { simpan({}); document.querySelectorAll('label.cek input:not([disabled])').forEach(function (c) { c.checked = false; }); hitung(); }
+function salinPre(btn) {
+  var teks = btn.parentNode.querySelector('code').textContent;
+  (navigator.clipboard ? navigator.clipboard.writeText(teks) : Promise.reject()).catch(function () {
+    var a = document.createElement('textarea'); a.value = teks; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove();
+  }).then(function () { btn.textContent = 'Tersalin'; setTimeout(function () { btn.textContent = 'Salin'; }, 1500); });
+}
+var tersimpan = muat();
+document.querySelectorAll('label.cek input:not([disabled])').forEach(function (c) {
+  if (tersimpan[c.dataset.id]) c.checked = true;
+  c.addEventListener('change', function () { var o = muat(); o[c.dataset.id] = c.checked; simpan(o); hitung(); });
+});
+hitung();
+</script>
+</body>
+</html>

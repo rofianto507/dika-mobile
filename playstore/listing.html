@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Listing Google Play - DIKA Kasir</title>
+<style>
+  :root { --biru:#1b7fd1; --gelap:#14304a; --bg:#f4f7fb; --garis:#dbe4ee; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color:#243447; margin:0; padding:24px; line-height:1.55; }
+  .wrap { max-width: 900px; margin: 0 auto; }
+  h1 { color: var(--gelap); margin: 0 0 4px; font-size: 26px; }
+  .sub { color:#667788; margin: 0 0 20px; font-size: 14px; }
+  nav.daftar { background:#fff; border:1px solid var(--garis); border-radius:12px; padding:12px 16px; margin-bottom:18px; font-size:14px; }
+  nav.daftar a { margin-right:14px; color:var(--biru); text-decoration:none; white-space:nowrap; }
+  .card { background:#fff; border:1px solid var(--garis); border-radius:12px; padding:18px; margin-bottom:18px; }
+  .card h2 { margin:0 0 4px; font-size:18px; color:var(--gelap); }
+  .batas { color:#7a8a9a; font-size:12px; margin-bottom:10px; }
+  textarea { width:100%; border:1px solid #c5d2df; border-radius:8px; padding:10px; font: inherit; font-size:14px; resize: vertical; }
+  .baris { display:flex; gap:10px; align-items:center; margin-top:8px; }
+  button { background: var(--biru); color:#fff; border:0; border-radius:8px; padding:8px 14px; font-weight:600; cursor:pointer; font:inherit; }
+  button:hover { filter: brightness(.93); }
+  .ok { color:#2e8b4f; font-size:13px; display:none; }
+  .hitung { color:#7a8a9a; font-size:12px; }
+  .hitung.lebih { color:#c0392b; font-weight:700; }
+  table { border-collapse:collapse; width:100%; font-size:14px; margin:8px 0; }
+  th, td { border:1px solid var(--garis); padding:8px 10px; text-align:left; vertical-align:top; }
+  th { background:#eef4fa; }
+  td.salin { white-space:nowrap; width:1%; }
+  td.salin button { padding:4px 10px; font-size:12px; }
+  .catatan { background:#eef6ff; border-left:4px solid var(--biru); padding:10px 14px; border-radius:6px; margin:12px 0; font-size:14px; }
+  .peringatan { background:#fff4e5; border-left:4px solid #e08a00; padding:10px 14px; border-radius:6px; margin:12px 0; font-size:14px; }
+  code { background:#eef2f6; padding:1px 5px; border-radius:4px; font-size:13px; }
+  ul { padding-left:22px; } li { margin:3px 0; }
+  img.grafis { max-width:100%; border:1px solid var(--garis); border-radius:8px; margin-top:6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Listing Google Play - DIKA Kasir</h1>
+  <p class="sub">Bahasa default <b>Indonesia (id-ID)</b>. Klik <b>Salin</b> pada tiap kotak lalu tempel ke Play Console. Semua teks mengikuti fitur yang benar-benar ada di aplikasi; klaim yang tidak sesuai isi aplikasi adalah alasan penolakan nomor satu (kebijakan Metadata). Hindari kata seperti "terbaik", "#1", atau harga.</p>
+
+  <nav class="daftar">
+    <a href="#dasar">1. Info dasar</a><a href="#deskripsi">2. Deskripsi</a><a href="#rilis">3. Catatan rilis</a><a href="#grafis">4. Grafis</a>
+    <a href="#rating">5. Content rating</a><a href="#datasafety">6. Data safety</a><a href="#izin">7. Izin</a><a href="#tolak">8. Antisipasi penolakan</a>
+  </nav>
+
+  <div class="card" id="dasar">
+    <h2>1. Informasi dasar</h2>
+    <div class="batas">Nama aplikasi: maks 30 karakter</div>
+    <textarea id="t-nama" rows="1" data-batas="30">DIKA Kasir</textarea>
+    <div class="baris"><button onclick="salin('t-nama', this)">Salin</button><span class="ok">Tersalin</span><span class="hitung" data-untuk="t-nama"></span></div>
+
+    <div class="batas" style="margin-top:16px">Deskripsi singkat: maks 80 karakter</div>
+    <textarea id="t-singkat" rows="2" data-batas="80">Kasir untuk usaha Anda: buka sesi, catat penjualan, dan cetak struk Bluetooth.</textarea>
+    <div class="baris"><button onclick="salin('t-singkat', this)">Salin</button><span class="ok">Tersalin</span><span class="hitung" data-untuk="t-singkat"></span></div>
+
+    <table style="margin-top:18px">
+      <tr><th>Kolom</th><th>Isi</th><th></th></tr>
+      <tr><td>Kategori</td><td>Bisnis (Business)</td><td></td></tr>
+      <tr><td>Tag (maks 5)</td><td>Kasir, Point of Sale, Toko</td><td></td></tr>
+      <tr><td>Email kontak</td><td id="v-email">selstudiojember@gmail.com</td><td class="salin"><button onclick="salinTeks('v-email', this)">Salin</button></td></tr>
+      <tr><td>Situs web</td><td id="v-situs">https://dika.siivais.com/dukungan</td><td class="salin"><button onclick="salinTeks('v-situs', this)">Salin</button></td></tr>
+      <tr><td>Kebijakan privasi (wajib)</td><td id="v-privasi">https://dika.siivais.com/kebijakan-privasi</td><td class="salin"><button onclick="salinTeks('v-privasi', this)">Salin</button></td></tr>
+      <tr><td>Penghapusan akun - web (wajib, Data safety)</td><td id="v-hapus">https://dika.siivais.com/hapus-akun</td><td class="salin"><button onclick="salinTeks('v-hapus', this)">Salin</button></td></tr>
+      <tr><td>Harga</td><td>Gratis, tanpa iklan, tanpa pembelian dalam aplikasi</td><td></td></tr>
+      <tr><td>Pengembang</td><td>CV Sel Studio (harus sama dengan kebijakan privasi)</td><td></td></tr>
+    </table>
+  </div>
+
+  <div class="card" id="deskripsi">
+    <h2>2. Deskripsi lengkap</h2>
+    <div class="batas">Maks 4000 karakter</div>
+    <textarea id="t-lengkap" rows="26" data-batas="4000">DIKA Kasir adalah aplikasi kasir (point of sale) untuk karyawan toko, kafe, dan usaha lain yang memakai sistem DIKA. Buka sesi, catat penjualan, terima pembayaran, dan cetak struk lewat printer Bluetooth, langsung dari HP atau tablet Android.
+
+PENTING: DIKA Kasir dipakai bersama sistem DIKA milik pemilik usaha. Akun kasir dibuat oleh pemilik usaha lewat situs DIKA (dika.siivais.com); aplikasi ini tidak membuka pendaftaran sendiri. Tanpa akun dari pemilik usaha, aplikasi tidak dapat dipakai.
+
+FITUR UTAMA
+
+Sesi dan shift
+Buka sesi di awal bertugas dan tutup di akhir untuk mendapat ringkasan penjualan. Sesi yang lupa ditutup diberi peringatan, lalu ditutup otomatis setelah 18 jam agar laporan tidak bercampur antar hari.
+
+Penjualan
+Cari produk, pilih kategori, atur jumlah, tambahkan catatan, pilih meja atau pelanggan, dan beri diskon. Pajak dan biaya layanan mengikuti pengaturan outlet dan ditampilkan lengkap dengan persentasenya.
+
+Simpan tagihan dan pembayaran
+Simpan tagihan (termasuk uang muka) lalu lanjutkan nanti. Bayar tunai atau non-tunai; kembalian dihitung otomatis.
+
+Riwayat transaksi
+Lihat daftar dan rincian transaksi, termasuk status lunas atau masih terbuka.
+
+Cetak struk Bluetooth
+Cetak struk ke printer thermal 58 mm atau 80 mm yang sudah dipasangkan, lengkap dengan logo usaha. Pilih printer di menu Akun.
+
+Akun
+Ganti password, lihat kebijakan privasi, dan hapus akun langsung dari aplikasi.
+
+PRIVASI
+• Tidak ada iklan dan tidak ada pelacak pihak ketiga.
+• Aplikasi tidak meminta lokasi, kontak, kamera, atau galeri.
+• Izin Bluetooth hanya dipakai untuk terhubung ke printer struk Anda.
+• Kebijakan Privasi: https://dika.siivais.com/kebijakan-privasi
+• Hapus akun: dari menu Akun di aplikasi atau https://dika.siivais.com/hapus-akun
+
+BUTUH BANTUAN?
+Kunjungi https://dika.siivais.com/dukungan atau hubungi selstudiojember@gmail.com.
+
+DIKA dikembangkan oleh CV Sel Studio.</textarea>
+    <div class="baris"><button onclick="salin('t-lengkap', this)">Salin</button><span class="ok">Tersalin</span><span class="hitung" data-untuk="t-lengkap"></span></div>
+    <div class="catatan">Bagian <b>PENTING</b> sengaja jujur soal akun yang dibuat pemilik usaha, agar reviewer paham mengapa aplikasi meminta login dan tidak membuka pendaftaran sendiri. Jangan menambah kata kunci berulang.</div>
+  </div>
+
+  <div class="card" id="rilis">
+    <h2>3. Catatan rilis pertama</h2>
+    <div class="batas">Maks 500 karakter</div>
+    <textarea id="t-rilis" rows="3" data-batas="500">Rilis pertama DIKA Kasir: buka/tutup sesi dengan peringatan batas durasi, penjualan, simpan tagihan dan DP, pembayaran tunai/non-tunai, riwayat transaksi, cetak struk Bluetooth 58/80 mm, ganti password, dan hapus akun.</textarea>
+    <div class="baris"><button onclick="salin('t-rilis', this)">Salin</button><span class="ok">Tersalin</span><span class="hitung" data-untuk="t-rilis"></span></div>
+  </div>
+
+  <div class="card" id="grafis">
+    <h2>4. Grafis</h2>
+    <table>
+      <tr><th>Aset</th><th>Syarat Play</th><th>Berkas</th></tr>
+      <tr><td>Ikon</td><td>PNG 512&times;512, &le;1 MB</td><td><code>graphics/ikon-512.png</code> &#10003;</td></tr>
+      <tr><td>Feature graphic</td><td>1024&times;500, tanpa alpha</td><td><code>graphics/feature-graphic-1024x500.png</code> &#10003;</td></tr>
+      <tr><td>Screenshot HP</td><td>2&ndash;8 gambar, sisi 320&ndash;3840 px, rasio maks 2:1</td><td><b>Tugas Anda</b> (lihat panduan rilis, Tahap 5)</td></tr>
+      <tr><td>Screenshot tablet 7"/10"</td><td>opsional, disarankan</td><td>opsional</td></tr>
+    </table>
+    <img class="grafis" src="graphics/feature-graphic-1024x500.png" alt="Feature graphic DIKA Kasir">
+    <div class="catatan">Buat ulang ikon dan feature graphic: <code>python scripts/gen_playstore_graphics.py</code></div>
+  </div>
+
+  <div class="card" id="rating">
+    <h2>5. Content rating (kuesioner IARC)</h2>
+    <p>Kategori <b>Utility / Productivity</b>. Jawab <b>Tidak</b> untuk kekerasan, seksual, bahasa kasar, zat terlarang, judi, dan konten buatan pengguna yang dibagikan publik. Tidak ada berbagi lokasi dan tidak ada interaksi antar pengguna. Perkiraan hasil: <b>Semua usia (3+)</b>.</p>
+    <p>Target audience tetap <b>18+</b> (aplikasi usaha, bukan untuk anak). Ads: <b>Tidak ada iklan</b>.</p>
+  </div>
+
+  <div class="card" id="datasafety">
+    <h2>6. Data safety - jawaban</h2>
+    <ul>
+      <li><i>Does your app collect or share any of the required user data types?</i> <b>Ya</b></li>
+      <li><i>Is all of the user data collected by your app encrypted in transit?</i> <b>Ya</b> (HTTPS)</li>
+      <li><i>Do you provide a way for users to request that their data be deleted?</i> <b>Ya</b> &mdash; URL: <code>https://dika.siivais.com/hapus-akun</code></li>
+      <li>Akun dibuat oleh pemilik usaha di luar aplikasi (login username dan password). Aplikasi tetap menyediakan penghapusan akun di dalam aplikasi dan lewat web.</li>
+    </ul>
+    <table>
+      <tr><th>Tipe data (kategori Play)</th><th>Dikumpulkan</th><th>Dibagikan</th><th>Tujuan</th><th>Wajib / opsional</th></tr>
+      <tr><td>Nama (Personal info &rsaquo; Name) &mdash; nama kasir dan nama pelanggan yang dimasukkan mitra</td><td>Ya</td><td>Tidak</td><td>Fungsi aplikasi, Manajemen akun</td><td>Wajib (kasir), opsional (pelanggan)</td></tr>
+      <tr><td>User ID (Personal info &rsaquo; User IDs) &mdash; username</td><td>Ya</td><td>Tidak</td><td>Manajemen akun</td><td>Wajib</td></tr>
+      <tr><td>Nomor telepon (Personal info &rsaquo; Phone number) &mdash; HP pelanggan yang dimasukkan mitra</td><td>Ya</td><td>Tidak</td><td>Fungsi aplikasi</td><td>Opsional</td></tr>
+      <tr><td>Alamat (Personal info &rsaquo; Address) &mdash; alamat pelanggan yang dimasukkan mitra</td><td>Ya</td><td>Tidak</td><td>Fungsi aplikasi</td><td>Opsional</td></tr>
+      <tr><td>Riwayat pembelian (Financial info &rsaquo; Purchase history) &mdash; transaksi penjualan toko</td><td>Ya</td><td>Tidak</td><td>Fungsi aplikasi</td><td>Wajib</td></tr>
+      <tr><td>Foto (Photos) &mdash; foto profil kasir, hanya ditampilkan</td><td>Ya</td><td>Tidak</td><td>Fungsi aplikasi</td><td>Opsional</td></tr>
+    </table>
+    <p><b>Tidak dikumpulkan:</b> lokasi, kontak, pesan, audio, video, riwayat web, aktivitas aplikasi untuk analitik, ID perangkat iklan, data kesehatan. Tidak ada data yang <b>dijual</b>, dan tidak ada yang <b>dibagikan</b> ke pihak ketiga selain penyedia hosting yang memproses atas nama pengembang.</p>
+    <div class="catatan">Data pelanggan (nama, HP, alamat) dimasukkan pemilik usaha lewat situs DIKA dan hanya <i>ditampilkan</i> kepada kasir di aplikasi; dicantumkan di sini agar konservatif. Lebih baik melaporkan lebih lengkap daripada kurang.</div>
+  </div>
+
+  <div class="card" id="izin">
+    <h2>7. Deklarasi izin</h2>
+    <table>
+      <tr><th>Izin</th><th>Alasan</th><th>Formulir khusus?</th></tr>
+      <tr><td><code>INTERNET</code></td><td>Akses server DIKA</td><td>Tidak</td></tr>
+      <tr><td><code>BLUETOOTH_CONNECT</code></td><td>Terhubung ke printer struk yang sudah dipasangkan (Android 12+)</td><td>Tidak</td></tr>
+      <tr><td><code>BLUETOOTH</code>, <code>BLUETOOTH_ADMIN</code> (maxSdk 30)</td><td>Printer Bluetooth pada Android 11 ke bawah</td><td>Tidak</td></tr>
+    </table>
+    <div class="catatan">Izin <code>BLUETOOTH_SCAN</code> dari plugin sengaja dibuang di manifest (<code>tools:node="remove"</code>) karena aplikasi hanya memilih printer dari perangkat yang sudah dipasangkan. Sudah diperiksa di merged manifest AAB 1.2.0+3: tidak ada.</div>
+  </div>
+
+  <div class="card" id="tolak">
+    <h2>8. Alasan penolakan yang paling sering - dan antisipasinya</h2>
+    <table>
+      <tr><th>Penolakan</th><th>Antisipasi di DIKA</th></tr>
+      <tr><td>Reviewer tidak bisa login</td><td>Akun uji di <i>App access</i> (panduan Tahap 4); mitra uji harus <b>aktif</b></td></tr>
+      <tr><td>Data safety tidak sesuai perilaku aplikasi</td><td>Tabel di atas dan kebijakan privasi yang sama</td></tr>
+      <tr><td>Tidak ada penghapusan akun</td><td>Ada di aplikasi (Akun &rsaquo; Hapus Akun) dan web (/hapus-akun)</td></tr>
+      <tr><td>Kebijakan privasi tidak bisa dibuka / nama pengembang beda</td><td>Uji URL tanpa login; nama pengembang "CV Sel Studio" di semua tempat</td></tr>
+      <tr><td>Screenshot atau deskripsi menyesatkan</td><td>UI asli dan data demo, tanpa klaim superlatif</td></tr>
+      <tr><td>Crash saat dibuka</td><td>Uji build rilis di HP asli; cek <i>Pre-launch report</i></td></tr>
+    </table>
+  </div>
+</div>
+
+<script>
+function perbarui(el) {
+  var h = document.querySelector('.hitung[data-untuk="' + el.id + '"]');
+  if (!h) return;
+  var batas = parseInt(el.dataset.batas, 10), n = el.value.length;
+  h.textContent = n + ' / ' + batas + ' karakter';
+  h.classList.toggle('lebih', n > batas);
+}
+function tandai(btn) {
+  var ok = btn.parentNode.querySelector('.ok');
+  if (ok) { ok.style.display = 'inline'; setTimeout(function () { ok.style.display = 'none'; }, 1500); }
+  else { var t = btn.textContent; btn.textContent = 'Tersalin'; setTimeout(function () { btn.textContent = t; }, 1500); }
+}
+function salinNilai(teks, btn) {
+  (navigator.clipboard ? navigator.clipboard.writeText(teks) : Promise.reject()).catch(function () {
+    var a = document.createElement('textarea'); a.value = teks; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove();
+  }).then(function () { tandai(btn); }, function () { tandai(btn); });
+}
+function salin(id, btn) { salinNilai(document.getElementById(id).value, btn); }
+function salinTeks(id, btn) { salinNilai(document.getElementById(id).textContent.trim(), btn); }
+document.querySelectorAll('textarea[data-batas]').forEach(function (el) {
+  perbarui(el);
+  el.addEventListener('input', function () { perbarui(el); });
+});
+</script>
+</body>
+</html>
