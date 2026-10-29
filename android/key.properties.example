@@ -1,0 +1,6 @@
+# Salin file ini menjadi android/key.properties (file tujuan TIDAK boleh di-commit) lalu isi nilainya.
+# Kunci yang sama dengan proyek lain boleh dipakai (mis. upload-keystore.jks).
+storePassword=ISI_PASSWORD_KEYSTORE
+keyPassword=ISI_PASSWORD_KUNCI
+keyAlias=ISI_ALIAS_KUNCI
+storeFile=D:/FLUT/upload-keystore.jks
