@@ -15,13 +15,9 @@ class BarisStruk {
   final bool tebal;
   final bool besar;
 
-  /// Tinggi dua kali tanpa melebarkan huruf, sehingga tetap muat satu baris penuh (dipakai untuk TOTAL)
-  final bool tinggi;
-
   /// Penanda posisi logo DIKA kecil di kaki struk; bukan baris teks
   final bool logoDika;
-  const BarisStruk(this.teks,
-      {this.rata = RataTeks.kiri, this.tebal = false, this.besar = false, this.tinggi = false, this.logoDika = false});
+  const BarisStruk(this.teks, {this.rata = RataTeks.kiri, this.tebal = false, this.besar = false, this.logoDika = false});
 
   static const penandaLogoDika = BarisStruk('', rata: RataTeks.tengah, logoDika: true);
 }
@@ -178,7 +174,7 @@ class StrukBuilder {
     if (p.diskon > 0) b.add(BarisStruk(kiriKanan('Diskon', '-${angka(p.diskon)}')));
     if (p.pajak > 0) b.add(BarisStruk(kiriKanan(labelPersen('Pajak', p.pajakPersen), angka(p.pajak))));
     if (p.service > 0) b.add(BarisStruk(kiriKanan(labelPersen('Service', p.servicePersen), angka(p.service))));
-    b.add(BarisStruk(kiriKanan('TOTAL', 'Rp ${angka(p.total)}'), tebal: true, tinggi: true));
+    b.add(BarisStruk(kiriKanan('TOTAL', 'Rp ${angka(p.total)}'), tebal: true));
 
     if (p.lunas) {
       if (p.dp > 0) b.add(BarisStruk(kiriKanan('DP (${p.metodeBayarDp ?? '-'})', angka(p.dp))));
@@ -267,6 +263,9 @@ class StrukBuilder {
   /// ESC J n: majukan kertas n titik (8 titik = 1 mm) tanpa mencetak baris kosong penuh
   static List<int> majuTitik(int n) => [0x1B, 0x4A, n];
 
+  /// Jarak kertas di bawah logo DIKA kecil, dalam titik (24 titik = 3 mm)
+  static const jarakBawahLogoDika = 24;
+
   /// Perintah ESC/POS siap kirim ke printer
   Future<List<int>> bytes(List<BarisStruk> baris, {LogoStruk? logo, LogoStruk? logoDika}) async {
     final profile = await CapabilityProfile.load();
@@ -280,7 +279,8 @@ class StrukBuilder {
       if (b.logoDika) {
         if (logoDika != null) {
           out.addAll(g.imageRaster(logoDika.bitmap, align: PosAlign.center));
-          out.addAll(majuTitik(12)); // tanpa jarak, teks berikutnya menimpa bagian bawah logo
+          // jarak kertas (3 mm) agar tulisan di bawah logo tidak menempel ke bagian bawah gambar
+          out.addAll(majuTitik(jarakBawahLogoDika));
         }
         continue;
       }
@@ -290,12 +290,9 @@ class StrukBuilder {
           align: b.rata == RataTeks.tengah ? PosAlign.center : PosAlign.left,
           bold: b.tebal,
           width: b.besar ? PosTextSize.size2 : PosTextSize.size1,
-          height: b.besar || b.tinggi ? PosTextSize.size2 : PosTextSize.size1,
+          height: b.besar ? PosTextSize.size2 : PosTextSize.size1,
         ),
       ));
-      // printer 58 mm murah (mis. RPP02N) tidak menambah jarak untuk huruf tinggi ganda tanpa lebar ganda,
-      // sehingga baris berikutnya menindih; beri jarak kertas tambahan
-      if (b.tinggi && !b.besar) out.addAll(majuTitik(16));
     }
     out.addAll(g.feed(3));
     out.addAll(g.cut());

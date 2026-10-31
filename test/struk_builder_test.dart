@@ -111,7 +111,7 @@ void main() {
     expect(teks, contains('2 jenis, 3 barang'));
     expect(teks, contains('Anda hemat Rp 1.000'));
     final total = baris.firstWhere((b) => b.teks.startsWith('TOTAL'));
-    expect(total.tinggi && total.tebal && !total.besar, isTrue, reason: 'TOTAL tinggi ganda tanpa melebar');
+    expect(total.tebal && !total.besar, isTrue, reason: 'TOTAL tebal satu baris biasa, tidak ditarik tinggi/lebar');
     // urutan kaki: footer mitra, logo DIKA, nama DIKA, waktu cetak
     final iWifi = baris.indexWhere((b) => b.teks == 'WiFi: KafeKu / 12345678');
     final iLogo = baris.indexWhere((b) => b.logoDika);
@@ -194,14 +194,12 @@ void _byteTest() {
       // teks struk ikut terkirim sebagai byte ASCII
       expect(String.fromCharCodes(data.where((c) => c >= 32 && c < 127)), contains('POS/46/50/000007'));
       expect(data.sublist(data.length - 3), [0x1D, 0x56, 0x30]); // GS V 48 (potong penuh)
-      // TOTAL tinggi ganda diikuti jarak kertas (ESC J) agar baris berikutnya tidak menindih
+      // baris TOTAL tidak memakai ukuran huruf ganda (GS ! n), jadi tidak ada ukuran yang "ditarik"
       final iTotal = String.fromCharCodes(data).indexOf('TOTAL');
-      final sesudah = data.sublist(iTotal, iTotal + 60);
-      var adaJarak = false;
-      for (var i = 0; i < sesudah.length - 2; i++) {
-        if (sesudah[i] == 0x1B && sesudah[i + 1] == 0x4A && sesudah[i + 2] == 16) adaJarak = true;
+      final sebelumTotal = data.sublist(iTotal - 8, iTotal);
+      for (var i = 0; i < sebelumTotal.length - 1; i++) {
+        expect(sebelumTotal[i] == 0x1D && sebelumTotal[i + 1] == 0x21 && sebelumTotal[i + 2] != 0, isFalse);
       }
-      expect(adaJarak, isTrue);
     });
 
     test('logo DIKA ${lebar.mm} mm dicetak sebagai gambar di kaki, sebelum tulisan DIKA - Digital Kasir', () async {
@@ -230,6 +228,10 @@ void _byteTest() {
       final iMerek = cari(dengan, StrukBuilder.merekDika.codeUnits);
       expect(iGambar, greaterThan(cari(dengan, 'Terima kasih'.codeUnits)));
       expect(iGambar, lessThan(iMerek));
+      // jarak kertas (ESC J n) tepat sesudah data gambar logo DIKA dan sebelum tulisan merek
+      final iJarak = cari(dengan, StrukBuilder.majuTitik(StrukBuilder.jarakBawahLogoDika));
+      expect(iJarak, greaterThan(iGambar));
+      expect(iJarak, lessThan(iMerek));
       // pratinjau memakai penanda yang diganti gambar di layar, bukan teks tercetak
       expect(b.pratinjau(baris), contains(StrukBuilder.penandaLogoPratinjau));
       expect(String.fromCharCodes(dengan), isNot(contains('LOGO_DIKA')));

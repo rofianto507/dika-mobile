@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/error/api_exception.dart';
 import '../../../core/utils/format.dart';
+import '../../../shared/widgets/isian_angka.dart';
 import '../../../shared/widgets/status_view.dart';
 import '../data/master_models.dart';
 import '../data/pos_repository.dart';
@@ -165,7 +166,7 @@ class _BarisItem extends ConsumerWidget {
   }
 
   Future<void> _ubahJumlah(BuildContext context, WidgetRef ref) async {
-    final c = TextEditingController(text: angka(baris.qty));
+    final c = controllerAngka(baris.qty, format: angka);
     final hasil = await showDialog<num>(
       context: context,
       builder: (d) => AlertDialog(
@@ -174,7 +175,7 @@ class _BarisItem extends ConsumerWidget {
           controller: c,
           autofocus: true,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: const InputDecoration(labelText: 'Jumlah'),
+          decoration: const InputDecoration(labelText: 'Jumlah', hintText: '0'),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(d), child: const Text('Batal')),
@@ -255,7 +256,7 @@ class _Rincian extends ConsumerWidget {
   }
 
   Future<void> _ubahDiskon(BuildContext context, WidgetRef ref) async {
-    final c = TextEditingController(text: '${ref.read(keranjangProvider).diskon.toInt()}');
+    final c = controllerAngka(ref.read(keranjangProvider).diskon);
     final hasil = await showDialog<num>(
       context: context,
       builder: (d) => AlertDialog(
@@ -265,7 +266,7 @@ class _Rincian extends ConsumerWidget {
           autofocus: true,
           keyboardType: TextInputType.number,
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          decoration: const InputDecoration(prefixText: 'Rp '),
+          decoration: const InputDecoration(prefixText: 'Rp ', hintText: '0'),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(d), child: const Text('Batal')),
@@ -306,7 +307,7 @@ class _SimpanSheetState extends ConsumerState<_SimpanSheet> {
   void initState() {
     super.initState();
     final k = ref.read(keranjangProvider);
-    _dp = TextEditingController(text: '${k.dp.toInt()}');
+    _dp = controllerAngka(k.dp);
     _metode = k.metodeDp;
   }
 
@@ -353,7 +354,7 @@ class _SimpanSheetState extends ConsumerState<_SimpanSheet> {
             controller: _dp,
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            decoration: const InputDecoration(labelText: 'Uang muka / DP (opsional)', prefixText: 'Rp '),
+            decoration: const InputDecoration(labelText: 'Uang muka / DP (opsional)', prefixText: 'Rp ', hintText: '0'),
             onChanged: (_) => setState(() {}),
           ),
           if (dp > 0) ...[

@@ -19,7 +19,8 @@ class PengaturanPrinter {
   final LebarKertas lebar;
   final bool autoCetak;
 
-  const PengaturanPrinter({this.nama, this.mac, this.lebar = LebarKertas.mm58, this.autoCetak = false});
+  /// Cetak otomatis aktif sejak awal: kasir biasanya langsung menyerahkan struk setelah pembayaran
+  const PengaturanPrinter({this.nama, this.mac, this.lebar = LebarKertas.mm58, this.autoCetak = true});
 
   bool get adaPrinter => mac != null && mac!.isNotEmpty;
 
@@ -48,7 +49,7 @@ class PengaturanPrinterController extends AsyncNotifier<PengaturanPrinter> {
       nama: p.getString(_kNama),
       mac: p.getString(_kMac),
       lebar: LebarKertas.dariMm(p.getInt(_kLebar)),
-      autoCetak: p.getBool(_kAuto) ?? false,
+      autoCetak: p.getBool(_kAuto) ?? true,
     );
   }
 
