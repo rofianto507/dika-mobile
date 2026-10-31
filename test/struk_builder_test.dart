@@ -194,6 +194,14 @@ void _byteTest() {
       // teks struk ikut terkirim sebagai byte ASCII
       expect(String.fromCharCodes(data.where((c) => c >= 32 && c < 127)), contains('POS/46/50/000007'));
       expect(data.sublist(data.length - 3), [0x1D, 0x56, 0x30]); // GS V 48 (potong penuh)
+      // TOTAL tinggi ganda diikuti jarak kertas (ESC J) agar baris berikutnya tidak menindih
+      final iTotal = String.fromCharCodes(data).indexOf('TOTAL');
+      final sesudah = data.sublist(iTotal, iTotal + 60);
+      var adaJarak = false;
+      for (var i = 0; i < sesudah.length - 2; i++) {
+        if (sesudah[i] == 0x1B && sesudah[i + 1] == 0x4A && sesudah[i + 2] == 16) adaJarak = true;
+      }
+      expect(adaJarak, isTrue);
     });
 
     test('logo DIKA ${lebar.mm} mm dicetak sebagai gambar di kaki, sebelum tulisan DIKA - Digital Kasir', () async {

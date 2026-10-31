@@ -83,6 +83,31 @@ void main() {
       expect(olahLogoKePng((data: Uint8List.fromList([1, 2, 3, 4]), lebar: 180)), isNull);
     });
 
+    test('logo DIKA kecil diolah menjadi siluet hitam-putih tegas (tanpa dithering), latar transparan jadi putih', () {
+      final src = img.Image(width: 200, height: 160, numChannels: 4);
+      img.fill(src, color: img.ColorRgba8(0, 0, 0, 0)); // latar transparan
+      img.fillRect(src, x1: 20, y1: 20, x2: 120, y2: 80, color: img.ColorRgba8(20, 207, 255, 255)); // cyan logo
+      img.fillRect(src, x1: 20, y1: 90, x2: 120, y2: 150, color: img.ColorRgba8(193, 193, 193, 255)); // abu logo
+      final png = olahLogoTegasKePng((data: Uint8List.fromList(img.encodePng(src)), lebar: lebarLogoDikaDots(LebarKertas.mm58)))!;
+      final hasil = img.decodePng(png)!;
+      expect(hasil.width % 8, 0);
+      expect(hasil.width, lessThanOrEqualTo(lebarLogoDikaDots(LebarKertas.mm58)));
+      var hitam = 0, putih = 0;
+      for (final p in hasil) {
+        final v = p.r.toInt();
+        expect(v == 0 || v == 255, isTrue, reason: 'hanya hitam atau putih');
+        if (v == 0) {
+          hitam++;
+        } else {
+          putih++;
+        }
+      }
+      expect(hitam, greaterThan(0));
+      expect(putih, greaterThan(0));
+      // pojok kanan bawah (latar transparan) harus putih
+      expect(hasil.getPixel(hasil.width - 1, hasil.height - 1).r.toInt(), 255);
+    });
+
     test('logo bawaan sistem (user.png) tidak dicetak', () {
       expect(logoBisaDicetak('foto_user/user.png'), isFalse);
       expect(logoBisaDicetak(null), isFalse);

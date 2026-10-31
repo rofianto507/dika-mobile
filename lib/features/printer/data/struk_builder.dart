@@ -264,6 +264,9 @@ class StrukBuilder {
     }).join('\n');
   }
 
+  /// ESC J n: majukan kertas n titik (8 titik = 1 mm) tanpa mencetak baris kosong penuh
+  static List<int> majuTitik(int n) => [0x1B, 0x4A, n];
+
   /// Perintah ESC/POS siap kirim ke printer
   Future<List<int>> bytes(List<BarisStruk> baris, {LogoStruk? logo, LogoStruk? logoDika}) async {
     final profile = await CapabilityProfile.load();
@@ -275,7 +278,10 @@ class StrukBuilder {
     }
     for (final b in baris) {
       if (b.logoDika) {
-        if (logoDika != null) out.addAll(g.imageRaster(logoDika.bitmap, align: PosAlign.center));
+        if (logoDika != null) {
+          out.addAll(g.imageRaster(logoDika.bitmap, align: PosAlign.center));
+          out.addAll(majuTitik(12)); // tanpa jarak, teks berikutnya menimpa bagian bawah logo
+        }
         continue;
       }
       out.addAll(g.text(
@@ -287,6 +293,9 @@ class StrukBuilder {
           height: b.besar || b.tinggi ? PosTextSize.size2 : PosTextSize.size1,
         ),
       ));
+      // printer 58 mm murah (mis. RPP02N) tidak menambah jarak untuk huruf tinggi ganda tanpa lebar ganda,
+      // sehingga baris berikutnya menindih; beri jarak kertas tambahan
+      if (b.tinggi && !b.besar) out.addAll(majuTitik(16));
     }
     out.addAll(g.feed(3));
     out.addAll(g.cut());

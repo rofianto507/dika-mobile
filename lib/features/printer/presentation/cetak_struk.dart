@@ -135,7 +135,11 @@ class KertasStruk extends StatelessWidget {
               if (i > 0)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Image.asset('assets/images/logo_dika.png', width: karakter * 7.6 * 0.19),
+                  // proporsi sama dengan cetakan: lebar logo DIKA terhadap area cetak (384/576 titik)
+                  child: Image.asset(
+                    'assets/images/logo_dika.png',
+                    width: karakter * 7.6 * (karakter == 48 ? lebarLogoDikaDots(LebarKertas.mm80) / 576 : lebarLogoDikaDots(LebarKertas.mm58) / 384),
+                  ),
                 ),
               Text(
                 bagian.replaceAll(RegExp(r'^\n|\n$'), ''),

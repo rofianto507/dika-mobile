@@ -90,14 +90,38 @@ Uint8List? olahLogoKePng(({Uint8List data, int lebar}) masukan) {
 }
 
 /// Lebar logo DIKA kecil di kaki struk (kelipatan 8, lihat [lebarLogoDots])
-int lebarLogoDikaDots(LebarKertas lebar) => lebar == LebarKertas.mm80 ? 96 : 72;
+int lebarLogoDikaDots(LebarKertas lebar) => lebar == LebarKertas.mm80 ? 72 : 56;
+
+/// Logo kecil berwarna datar (seperti logo DIKA) menjadi siluet hitam-putih tegas tanpa dithering:
+/// di ukuran beberapa milimeter, titik-titik gradasi membuat logo tampak seperti noda.
+/// Piksel berwarna (lebih gelap dari [ambang]) menjadi hitam, latar dan transparansi menjadi putih.
+Uint8List? olahLogoTegasKePng(({Uint8List data, int lebar}) masukan, {int ambang = 230}) {
+  final asli = img.decodeImage(masukan.data);
+  if (asli == null || asli.width == 0 || asli.height == 0) return null;
+  final lebar = asli.width < masukan.lebar ? asli.width : masukan.lebar;
+  final kecil = img.copyResize(asli, width: lebar, interpolation: img.Interpolation.average);
+  final w = (kecil.width + 7) ~/ 8 * 8;
+  final hasil = img.Image(width: w, height: kecil.height, numChannels: 3);
+  img.fill(hasil, color: img.ColorRgb8(255, 255, 255));
+  final dx = (w - kecil.width) ~/ 2;
+  for (var y = 0; y < kecil.height; y++) {
+    for (var x = 0; x < kecil.width; x++) {
+      final p = kecil.getPixel(x, y);
+      final a = p.maxChannelValue == 0 ? 1.0 : p.a / p.maxChannelValue;
+      // ratakan transparansi ke putih sebelum dibandingkan dengan ambang
+      final g = (0.299 * p.r + 0.587 * p.g + 0.114 * p.b) * a + 255 * (1 - a);
+      if (g < ambang) hasil.setPixelRgb(x + dx, y, 0, 0, 0);
+    }
+  }
+  return Uint8List.fromList(img.encodePng(hasil));
+}
 
 /// Logo DIKA untuk kaki struk, dari aset aplikasi sehingga tetap tercetak walau offline
 final logoDikaProvider = FutureProvider.family<LogoStruk?, LebarKertas>((ref, lebar) async {
   try {
     final aset = await rootBundle.load('assets/images/logo_dika.png');
     final data = aset.buffer.asUint8List(aset.offsetInBytes, aset.lengthInBytes);
-    final png = await compute(olahLogoKePng, (data: data, lebar: lebarLogoDikaDots(lebar)));
+    final png = await compute(olahLogoTegasKePng, (data: data, lebar: lebarLogoDikaDots(lebar)));
     return LogoStruk.dariPng(png);
   } catch (_) {
     return null;
