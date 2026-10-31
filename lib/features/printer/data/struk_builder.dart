@@ -1,6 +1,5 @@
 import 'package:esc_pos_utils_plus/esc_pos_utils_plus.dart';
 
-import '../../../core/config/app_config.dart';
 import '../../../core/utils/format.dart';
 import '../../auth/data/auth_models.dart';
 import '../../pos/data/penjualan_models.dart';
@@ -15,7 +14,16 @@ class BarisStruk {
   final RataTeks rata;
   final bool tebal;
   final bool besar;
-  const BarisStruk(this.teks, {this.rata = RataTeks.kiri, this.tebal = false, this.besar = false});
+
+  /// Tinggi dua kali tanpa melebarkan huruf, sehingga tetap muat satu baris penuh (dipakai untuk TOTAL)
+  final bool tinggi;
+
+  /// Penanda posisi logo DIKA kecil di kaki struk; bukan baris teks
+  final bool logoDika;
+  const BarisStruk(this.teks,
+      {this.rata = RataTeks.kiri, this.tebal = false, this.besar = false, this.tinggi = false, this.logoDika = false});
+
+  static const penandaLogoDika = BarisStruk('', rata: RataTeks.tengah, logoDika: true);
 }
 
 class IsiStruk {
@@ -23,7 +31,19 @@ class IsiStruk {
   final Penjualan penjualan;
   final String footer;
 
-  const IsiStruk({required this.profil, required this.penjualan, required this.footer});
+  /// Dicetak lagi dari menu Transaksi untuk transaksi yang sudah lunas
+  final bool cetakUlang;
+
+  /// Waktu struk dicetak; kosong = sekarang
+  final DateTime? waktuCetak;
+
+  const IsiStruk({
+    required this.profil,
+    required this.penjualan,
+    required this.footer,
+    this.cetakUlang = false,
+    this.waktuCetak,
+  });
 }
 
 /// Mengubah transaksi menjadi baris-baris struk. Hanya karakter ASCII yang dipakai
@@ -33,6 +53,9 @@ class StrukBuilder {
   const StrukBuilder(this.lebar);
 
   int get _w => lebar.karakter;
+
+  /// Baris khusus pada teks pratinjau yang diganti gambar logo DIKA oleh [KertasStruk]
+  static const penandaLogoPratinjau = '\u0001LOGO_DIKA';
 
   static String ascii(String s) {
     const peta = {'×': 'x', '–': '-', '—': '-', '•': '*', '‘': "'", '’': "'", '“': '"', '”': '"', '…': '...'};
@@ -117,17 +140,23 @@ class StrukBuilder {
       tengah(profil.namaOutlet, tebal: true);
     }
     if ((profil.alamatOutlet ?? '').trim().isNotEmpty) tengah(profil.alamatOutlet!);
+    if ((profil.hpOutlet ?? '').trim().isNotEmpty) tengah('Telp/WA ${profil.hpOutlet!.trim()}');
     b.add(BarisStruk(_garis()));
 
-    if (!p.lunas) {
+    if (p.lunas) {
+      tengah('** LUNAS **', tebal: true);
+      if (s.cetakUlang) tengah('- CETAK ULANG -');
+    } else {
       tengah('** TAGIHAN **', tebal: true);
       tengah('(belum lunas)');
-      b.add(BarisStruk(_garis()));
     }
+    b.add(BarisStruk(_garis()));
 
     kv('Kode', p.kode);
     kv('Tanggal', _tanggal(p.tanggal));
-    if ((p.namaPetugas ?? '').isNotEmpty) kv('Kasir', p.namaPetugas!);
+    if ((p.namaPetugas ?? '').isNotEmpty) {
+      kv('Kasir', (p.namaShift ?? '').trim().isEmpty ? p.namaPetugas! : '${p.namaPetugas} (${p.namaShift!.trim()})');
+    }
     if ((p.meja ?? '').isNotEmpty) kv('Meja', '${p.meja}${p.cover > 0 ? ' (${p.cover} org)' : ''}');
     if ((p.namaPelanggan ?? '').isNotEmpty && p.namaPelanggan != 'ANONIM') kv('Pelanggan', p.namaPelanggan!);
     b.add(BarisStruk(_garis()));
@@ -136,15 +165,20 @@ class StrukBuilder {
       for (final l in bungkus(it.nama)) {
         b.add(BarisStruk(l));
       }
-      b.add(BarisStruk(kiriKanan('  ${angka(it.qty)} x ${angka(it.harga)}', angka(it.subtotal))));
+      final satuan = (it.satuan ?? '').trim();
+      b.add(BarisStruk(kiriKanan('  ${angka(it.qty)}${satuan.isEmpty ? '' : ' $satuan'} x ${angka(it.harga)}', angka(it.subtotal))));
     }
     b.add(BarisStruk(_garis()));
+    if (p.items.isNotEmpty) {
+      final jumlah = p.items.fold<num>(0, (a, it) => a + it.qty);
+      b.add(BarisStruk('${p.items.length} jenis, ${angka(jumlah)} barang'));
+    }
 
     b.add(BarisStruk(kiriKanan('Subtotal', angka(p.subtotal))));
     if (p.diskon > 0) b.add(BarisStruk(kiriKanan('Diskon', '-${angka(p.diskon)}')));
     if (p.pajak > 0) b.add(BarisStruk(kiriKanan(labelPersen('Pajak', p.pajakPersen), angka(p.pajak))));
     if (p.service > 0) b.add(BarisStruk(kiriKanan(labelPersen('Service', p.servicePersen), angka(p.service))));
-    b.add(BarisStruk(kiriKanan('TOTAL', angka(p.total)), tebal: true));
+    b.add(BarisStruk(kiriKanan('TOTAL', 'Rp ${angka(p.total)}'), tebal: true, tinggi: true));
 
     if (p.lunas) {
       if (p.dp > 0) b.add(BarisStruk(kiriKanan('DP (${p.metodeBayarDp ?? '-'})', angka(p.dp))));
@@ -155,24 +189,40 @@ class StrukBuilder {
       b.add(BarisStruk(kiriKanan('SISA TAGIHAN', angka(p.sisa)), tebal: true));
     }
 
+    if (p.diskon > 0) {
+      b.add(BarisStruk(_garis()));
+      tengah('Anda hemat Rp ${angka(p.diskon)}');
+    }
+
     if ((p.catatan ?? '').trim().isNotEmpty) {
       b.add(BarisStruk(_garis()));
       kv('Catatan', p.catatan!);
     }
     b.add(BarisStruk(_garis()));
     footerBaris(s.footer).forEach(tengah);
+    b.add(BarisStruk.penandaLogoDika);
+    tengah(merekDika);
+    tengah('Dicetak ${_waktuCetak(s.waktuCetak ?? DateTime.now())}');
     return b;
   }
 
-  /// Footer dari server tanpa tulisan "Powered by ..." lama, lalu ditutup dengan
-  /// "Powered by dika.siivais.com". Ucapan terima kasih milik mitra tetap dipertahankan.
+  /// Nama aplikasi di kaki struk, di bawah logo DIKA kecil
+  static const merekDika = 'DIKA - Digital Kasir';
+
+  /// Footer milik mitra (WiFi, media sosial, ucapan terima kasih, dll.) per baris.
+  /// Tulisan "Powered by ..." lama dibuang karena kaki struk sudah memuat [merekDika].
   static List<String> footerBaris(String footer) {
-    final bersih = footer
+    return footer
         .replaceAll(RegExp(r'[\s.,;:-]*powered\s+by\s+\S+', caseSensitive: false), '')
         .split(RegExp(r'\r?\n'))
         .map((l) => l.trim())
-        .where((l) => l.isNotEmpty);
-    return [...bersih, 'Powered by ${AppConfig.domainResmi}'];
+        .where((l) => l.isNotEmpty)
+        .toList();
+  }
+
+  static String _waktuCetak(DateTime t) {
+    String d2(int n) => n.toString().padLeft(2, '0');
+    return '${d2(t.day)}/${d2(t.month)}/${d2(t.year % 100)} ${d2(t.hour)}:${d2(t.minute)}';
   }
 
   /// Struk uji coba untuk memeriksa lebar kertas dan koneksi printer
@@ -200,6 +250,7 @@ class StrukBuilder {
   /// dengan huruf berjarak agar posisinya sama dengan hasil cetak.
   String pratinjau(List<BarisStruk> baris) {
     return baris.map((b) {
+      if (b.logoDika) return penandaLogoPratinjau;
       var t = b.teks;
       if (b.besar) {
         final maks = _w ~/ 2;
@@ -208,12 +259,13 @@ class StrukBuilder {
       } else if (t.length > _w) {
         t = t.substring(0, _w);
       }
-      return b.rata == RataTeks.tengah ? ' ' * ((_w - t.length) ~/ 2) + t : t;
+      // semua baris selebar kertas agar potongan teks di sekitar logo DIKA tetap sejajar
+      return (b.rata == RataTeks.tengah ? ' ' * ((_w - t.length) ~/ 2) + t : t).padRight(_w);
     }).join('\n');
   }
 
   /// Perintah ESC/POS siap kirim ke printer
-  Future<List<int>> bytes(List<BarisStruk> baris, {LogoStruk? logo}) async {
+  Future<List<int>> bytes(List<BarisStruk> baris, {LogoStruk? logo, LogoStruk? logoDika}) async {
     final profile = await CapabilityProfile.load();
     final g = Generator(lebar == LebarKertas.mm80 ? PaperSize.mm80 : PaperSize.mm58, profile);
     final out = <int>[...g.reset()];
@@ -222,13 +274,17 @@ class StrukBuilder {
       out.addAll(g.feed(1));
     }
     for (final b in baris) {
+      if (b.logoDika) {
+        if (logoDika != null) out.addAll(g.imageRaster(logoDika.bitmap, align: PosAlign.center));
+        continue;
+      }
       out.addAll(g.text(
         ascii(b.teks),
         styles: PosStyles(
           align: b.rata == RataTeks.tengah ? PosAlign.center : PosAlign.left,
           bold: b.tebal,
           width: b.besar ? PosTextSize.size2 : PosTextSize.size1,
-          height: b.besar ? PosTextSize.size2 : PosTextSize.size1,
+          height: b.besar || b.tinggi ? PosTextSize.size2 : PosTextSize.size1,
         ),
       ));
     }

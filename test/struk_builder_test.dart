@@ -1,8 +1,12 @@
+import 'dart:typed_data';
+
 import 'package:dikamobile/features/auth/data/auth_models.dart';
 import 'package:dikamobile/features/pos/data/penjualan_models.dart';
+import 'package:dikamobile/features/printer/data/logo_struk.dart';
 import 'package:dikamobile/features/printer/data/printer_settings.dart';
 import 'package:dikamobile/features/printer/data/struk_builder.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
 
 const _profil = Profil(
   idUser: 1,
@@ -13,6 +17,7 @@ const _profil = Profil(
   idOutlet: 50,
   namaOutlet: 'Outlet Uji',
   alamatOutlet: 'Jl. Uji Coba No. 1, Jember',
+  hpOutlet: '0812-3456-7890',
   pajakPersen: 10,
   servicePersen: 11,
 );
@@ -23,6 +28,7 @@ Penjualan _transaksi({int status = 1}) => Penjualan(
       status: status,
       tanggal: '2026-10-26 04:45:10',
       namaPetugas: 'Kasir Uji',
+      namaShift: 'Siang',
       idPelanggan: 2,
       namaPelanggan: 'Budi Uji',
       meja: '03',
@@ -40,8 +46,8 @@ Penjualan _transaksi({int status = 1}) => Penjualan(
       kembalian: status == 1 ? 19750 : 0,
       jumlahItem: 2,
       items: const [
-        ItemPenjualan(idProduk: 1, nama: 'Nasi Goreng Spesial Telur Mata Sapi Pedas', harga: 18000, qty: 1, subtotal: 18000),
-        ItemPenjualan(idProduk: 2, nama: 'Es Teh Manis', harga: 4000, qty: 2, subtotal: 8000),
+        ItemPenjualan(idProduk: 1, nama: 'Nasi Goreng Spesial Telur Mata Sapi Pedas', satuan: 'Porsi', harga: 18000, qty: 1, subtotal: 18000),
+        ItemPenjualan(idProduk: 2, nama: 'Es Teh Manis', satuan: 'Gelas', harga: 4000, qty: 2, subtotal: 8000),
       ],
     );
 
@@ -80,13 +86,66 @@ void main() {
     expect(teks, contains('26/10/2026 04:45'));
     expect(teks, contains('Meja     : 03 (2 org)'));
     expect(teks, contains('Es Teh Manis'));
-    expect(teks, contains('2 x 4.000'));
-    expect(RegExp(r'TOTAL\s+30\.250').hasMatch(teks), isTrue);
+    expect(teks, contains('2 Gelas x 4.000'));
+    expect(RegExp(r'TOTAL\s+Rp 30\.250').hasMatch(teks), isTrue);
     expect(RegExp(r'Pajak \(10%\)\s+2\.500').hasMatch(teks), isTrue);
     expect(RegExp(r'Service \(11%\)\s+2\.750').hasMatch(teks), isTrue);
     expect(RegExp(r'Kembali\s+19\.750').hasMatch(teks), isTrue);
     expect(teks, isNot(contains('TAGIHAN')));
-    expect(teks.trimRight().endsWith('Powered by dika.siivais.com'), isTrue);
+    expect(teks, isNot(contains('Powered by')));
+  });
+
+  test('struk lunas: label LUNAS, HP outlet, shift, satuan, ringkasan, hemat, kaki DIKA dan waktu cetak', () {
+    final baris = StrukBuilder(LebarKertas.mm58).bangun(IsiStruk(
+      profil: _profil,
+      penjualan: _transaksi(),
+      footer: 'Terima kasih\nWiFi: KafeKu / 12345678',
+      waktuCetak: DateTime(2026, 10, 31, 17, 45),
+    ));
+    final teks = baris.map((b) => b.teks).join('\n');
+    expect(teks, contains('Telp/WA 0812-3456-7890'));
+    expect(teks, contains('** LUNAS **'));
+    expect(teks, isNot(contains('CETAK ULANG')));
+    expect(teks, contains('Kasir    : Kasir Uji (Siang)'));
+    expect(teks, contains('1 Porsi x 18.000'));
+    expect(teks, contains('2 jenis, 3 barang'));
+    expect(teks, contains('Anda hemat Rp 1.000'));
+    final total = baris.firstWhere((b) => b.teks.startsWith('TOTAL'));
+    expect(total.tinggi && total.tebal && !total.besar, isTrue, reason: 'TOTAL tinggi ganda tanpa melebar');
+    // urutan kaki: footer mitra, logo DIKA, nama DIKA, waktu cetak
+    final iWifi = baris.indexWhere((b) => b.teks == 'WiFi: KafeKu / 12345678');
+    final iLogo = baris.indexWhere((b) => b.logoDika);
+    final iMerek = baris.indexWhere((b) => b.teks == StrukBuilder.merekDika);
+    expect(iWifi < iLogo && iLogo < iMerek, isTrue);
+    expect(baris.last.teks, 'Dicetak 31/10/26 17:45');
+    expect(StrukBuilder.merekDika, 'DIKA - Digital Kasir');
+  });
+
+  test('cetak ulang ditandai hanya pada struk lunas', () {
+    String teks(int status) => StrukBuilder(LebarKertas.mm58)
+        .bangun(IsiStruk(profil: _profil, penjualan: _transaksi(status: status), footer: '', cetakUlang: true))
+        .map((b) => b.teks)
+        .join('\n');
+    expect(teks(1), contains('- CETAK ULANG -'));
+    expect(teks(2), isNot(contains('CETAK ULANG')));
+  });
+
+  test('tanpa diskon tidak ada baris hemat; tanpa HP outlet tidak ada baris Telp', () {
+    final p = _transaksi();
+    final tanpaDiskon = Penjualan(
+      id: p.id, kode: p.kode, status: 1, idPelanggan: 1, cover: 0, subtotal: 26000, diskon: 0, pajak: 0, service: 0,
+      total: 26000, dp: 0, sisa: 0, diterima: 26000, kembalian: 0, jumlahItem: 2, metodeBayar: 'TUNAI', items: p.items,
+    );
+    const tanpaHp = Profil(
+      idUser: 1, username: 'k', nama: 'K', idMitra: 1, namaMitra: 'M', idOutlet: 1, namaOutlet: 'O',
+      pajakPersen: 0, servicePersen: 0,
+    );
+    final teks = StrukBuilder(LebarKertas.mm58)
+        .bangun(IsiStruk(profil: tanpaHp, penjualan: tanpaDiskon, footer: ''))
+        .map((b) => b.teks)
+        .join('\n');
+    expect(teks, isNot(contains('hemat')));
+    expect(teks, isNot(contains('Telp/WA')));
   });
 
   test('tagihan belum lunas diberi judul TAGIHAN dan menampilkan sisa', () {
@@ -135,6 +194,37 @@ void _byteTest() {
       // teks struk ikut terkirim sebagai byte ASCII
       expect(String.fromCharCodes(data.where((c) => c >= 32 && c < 127)), contains('POS/46/50/000007'));
       expect(data.sublist(data.length - 3), [0x1D, 0x56, 0x30]); // GS V 48 (potong penuh)
+    });
+
+    test('logo DIKA ${lebar.mm} mm dicetak sebagai gambar di kaki, sebelum tulisan DIKA - Digital Kasir', () async {
+      final b = StrukBuilder(lebar);
+      final w = lebarLogoDikaDots(lebar);
+      final gambar = img.Image(width: w, height: 32, numChannels: 3);
+      img.fill(gambar, color: img.ColorRgb8(0, 0, 0));
+      final logoDika = LogoStruk.dariPng(Uint8List.fromList(img.encodePng(gambar)))!;
+      final baris = b.bangun(IsiStruk(profil: _profil, penjualan: _transaksi(), footer: 'Terima kasih'));
+      final tanpa = await b.bytes(baris);
+      final dengan = await b.bytes(baris, logoDika: logoDika);
+      int cari(List<int> d, List<int> pola) {
+        for (var i = 0; i <= d.length - pola.length; i++) {
+          var cocok = true;
+          for (var j = 0; j < pola.length && cocok; j++) {
+            cocok = d[i + j] == pola[j];
+          }
+          if (cocok) return i;
+        }
+        return -1;
+      }
+
+      const gsv0 = [0x1D, 0x76, 0x30];
+      expect(cari(tanpa, gsv0), -1, reason: 'tanpa logo tidak ada perintah gambar');
+      final iGambar = cari(dengan, gsv0);
+      final iMerek = cari(dengan, StrukBuilder.merekDika.codeUnits);
+      expect(iGambar, greaterThan(cari(dengan, 'Terima kasih'.codeUnits)));
+      expect(iGambar, lessThan(iMerek));
+      // pratinjau memakai penanda yang diganti gambar di layar, bukan teks tercetak
+      expect(b.pratinjau(baris), contains(StrukBuilder.penandaLogoPratinjau));
+      expect(String.fromCharCodes(dengan), isNot(contains('LOGO_DIKA')));
     });
   }
 }

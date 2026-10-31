@@ -29,8 +29,6 @@ class PerangkatBluetooth {
 /// lewat Pengaturan Bluetooth Android). Semua kegagalan dilempar sebagai [PrinterException]
 /// dengan pesan yang bisa langsung ditampilkan.
 class PrinterService {
-  static const _ukuranPaket = 512;
-
   Future<void> _pastikanIzin() async {
     // Android 12+ meminta izin BLUETOOTH_CONNECT saat runtime; di versi lama langsung granted
     var status = await Permission.bluetoothConnect.status;
@@ -70,16 +68,16 @@ class PrinterService {
     await _pastikanIzin();
     await _sambung(mac);
     try {
-      for (var i = 0; i < bytes.length; i += _ukuranPaket) {
-        final akhir = i + _ukuranPaket < bytes.length ? i + _ukuranPaket : bytes.length;
-        final ok = await PrintBluetoothThermal.writeBytes(bytes.sublist(i, akhir));
-        if (!ok) {
-          throw const PrinterException('Gagal mengirim data ke printer. Periksa kertas dan koneksi printer.');
-        }
-        await Future<void>.delayed(const Duration(milliseconds: 40));
+      // Kirim sekali jalan. Plugin print_bluetooth_thermal 1.2.5 (Android) menyisipkan '\n' (0x0A) di depan
+      // SETIAP panggilan writeBytes; bila data dipecah menjadi beberapa panggilan, LF itu terselip di tengah
+      // gambar raster (gambar bergeser, byte gambar tercetak sebagai karakter acak) dan di tengah baris teks.
+      // Satu panggilan hanya menambah satu LF di awal, sebelum ESC @, sehingga tidak berpengaruh.
+      final ok = await PrintBluetoothThermal.writeBytes(bytes);
+      if (!ok) {
+        throw const PrinterException('Gagal mengirim data ke printer. Periksa kertas dan koneksi printer.');
       }
-      // beri waktu printer menuntaskan buffer sebelum koneksi ditutup
-      await Future<void>.delayed(const Duration(milliseconds: 600));
+      // beri waktu data terkirim dan dicetak sebelum koneksi ditutup (struk berlogo lebih besar)
+      await Future<void>.delayed(Duration(milliseconds: 800 + bytes.length ~/ 10));
     } finally {
       await PrintBluetoothThermal.disconnect;
     }

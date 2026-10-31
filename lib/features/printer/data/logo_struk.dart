@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image/image.dart' as img;
@@ -87,6 +88,21 @@ Uint8List? olahLogoKePng(({Uint8List data, int lebar}) masukan) {
   }
   return Uint8List.fromList(img.encodePng(hasil));
 }
+
+/// Lebar logo DIKA kecil di kaki struk (kelipatan 8, lihat [lebarLogoDots])
+int lebarLogoDikaDots(LebarKertas lebar) => lebar == LebarKertas.mm80 ? 96 : 72;
+
+/// Logo DIKA untuk kaki struk, dari aset aplikasi sehingga tetap tercetak walau offline
+final logoDikaProvider = FutureProvider.family<LogoStruk?, LebarKertas>((ref, lebar) async {
+  try {
+    final aset = await rootBundle.load('assets/images/logo_dika.png');
+    final data = aset.buffer.asUint8List(aset.offsetInBytes, aset.lengthInBytes);
+    final png = await compute(olahLogoKePng, (data: data, lebar: lebarLogoDikaDots(lebar)));
+    return LogoStruk.dariPng(png);
+  } catch (_) {
+    return null;
+  }
+});
 
 /// Logo bawaan sistem (ikon pengguna) tidak layak dicetak
 bool logoBisaDicetak(String? path) {

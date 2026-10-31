@@ -22,17 +22,17 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('footer', () {
-    test('tulisan Powered by lama diganti, ucapan mitra dipertahankan', () {
+    test('tulisan Powered by lama dibuang, ucapan mitra dipertahankan', () {
       expect(StrukBuilder.footerBaris('Terima kasih atas kunjungan anda. Powered by pantautoko.id'), [
         'Terima kasih atas kunjungan anda',
-        'Powered by dika.siivais.com',
       ]);
     });
 
-    test('footer tanpa Powered by atau kosong tetap ditutup domain DIKA', () {
-      expect(StrukBuilder.footerBaris('Terima kasih\nSampai jumpa'), ['Terima kasih', 'Sampai jumpa', 'Powered by dika.siivais.com']);
-      expect(StrukBuilder.footerBaris(''), ['Powered by dika.siivais.com']);
-      expect(StrukBuilder.footerBaris('powered by Pantautoko.ID'), ['Powered by dika.siivais.com']);
+    test('footer mitra dipecah per baris (WiFi, medsos), kosong menghasilkan daftar kosong', () {
+      expect(StrukBuilder.footerBaris('Terima kasih\nWiFi: KafeKu / pass 1234\nIG @kafeku'),
+          ['Terima kasih', 'WiFi: KafeKu / pass 1234', 'IG @kafeku']);
+      expect(StrukBuilder.footerBaris(''), isEmpty);
+      expect(StrukBuilder.footerBaris('powered by Pantautoko.ID'), isEmpty);
     });
   });
 
@@ -108,5 +108,6 @@ void main() {
       expect(ada(dengan), isTrue);
       expect(ada(tanpa), isFalse);
     });
+
   });
 }

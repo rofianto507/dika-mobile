@@ -23,7 +23,7 @@ class _DetailTransaksiScreenState extends ConsumerState<DetailTransaksiScreen> {
   Future<void> _cetak(Penjualan p) async {
     setState(() => _mencetak = true);
     try {
-      await cetakTransaksi(context, ref, p);
+      await cetakTransaksi(context, ref, p, cetakUlang: true);
     } finally {
       if (mounted) setState(() => _mencetak = false);
     }
@@ -57,7 +57,7 @@ class _DetailTransaksiScreenState extends ConsumerState<DetailTransaksiScreen> {
             IconButton(
               tooltip: 'Pratinjau struk',
               icon: const Icon(Icons.visibility_outlined),
-              onPressed: () => pratinjauStruk(context, ref, p),
+              onPressed: () => pratinjauStruk(context, ref, p, cetakUlang: true),
             ),
         ],
       ),

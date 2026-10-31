@@ -12,6 +12,7 @@ class Profil {
   final int idOutlet;
   final String namaOutlet;
   final String? alamatOutlet;
+  final String? hpOutlet;
   final num pajakPersen;
   final num servicePersen;
 
@@ -26,6 +27,7 @@ class Profil {
     required this.idOutlet,
     required this.namaOutlet,
     this.alamatOutlet,
+    this.hpOutlet,
     required this.pajakPersen,
     required this.servicePersen,
   });
@@ -45,6 +47,7 @@ class Profil {
       idOutlet: toInt(outlet['id']),
       namaOutlet: '${outlet['nama'] ?? ''}',
       alamatOutlet: outlet['alamat'] as String?,
+      hpOutlet: outlet['hp'] as String?,
       pajakPersen: toNum(outlet['pajak']),
       servicePersen: toNum(outlet['service']),
     );

@@ -25,7 +25,7 @@ void main() {
       final t = _teks(l, _jual());
       expect(t, isNot(contains('Pajak')));
       expect(t, isNot(contains('Service')));
-      expect(RegExp(r'Subtotal\s+20\.000\nTOTAL\s+20\.000').hasMatch(t), isTrue, reason: 'Subtotal langsung diikuti TOTAL');
+      expect(RegExp(r'Subtotal\s+20\.000\nTOTAL\s+Rp 20\.000').hasMatch(t), isTrue, reason: 'Subtotal langsung diikuti TOTAL');
     });
 
     test('${l.mm} mm: hanya service yang dicetak bila pajak 0', () {

@@ -37,6 +37,7 @@ class Penjualan {
   final int status;
   final String? tanggal;
   final String? namaPetugas;
+  final String? namaShift;
   final int idPelanggan;
   final String? namaPelanggan;
   final String? meja;
@@ -62,6 +63,7 @@ class Penjualan {
     required this.status,
     this.tanggal,
     this.namaPetugas,
+    this.namaShift,
     required this.idPelanggan,
     this.namaPelanggan,
     this.meja,
@@ -97,6 +99,7 @@ class Penjualan {
         status: toInt(j['status']),
         tanggal: j['datecreated'] as String?,
         namaPetugas: j['nama_petugas'] as String?,
+        namaShift: j['nama_shift'] as String?,
         idPelanggan: toInt(j['id_pelanggan']),
         namaPelanggan: j['nama_pelanggan'] as String?,
         meja: j['meja'] as String?,

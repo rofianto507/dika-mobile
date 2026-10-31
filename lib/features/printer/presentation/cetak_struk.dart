@@ -25,20 +25,25 @@ final footerStrukProvider = FutureProvider<String>((ref) async {
   }
 });
 
-/// Susun baris struk untuk sebuah transaksi sesuai pengaturan kertas saat ini
-Future<(StrukBuilder, List<BarisStruk>, LogoStruk?)> susunStruk(WidgetRef ref, Penjualan p) async {
+/// Susun baris struk untuk sebuah transaksi sesuai pengaturan kertas saat ini.
+/// [cetakUlang] = struk transaksi lunas yang dicetak lagi dari menu Transaksi.
+Future<(StrukBuilder, List<BarisStruk>, LogoStruk?, LogoStruk?)> susunStruk(WidgetRef ref, Penjualan p,
+    {bool cetakUlang = false}) async {
   final profil = ref.read(authControllerProvider).value;
   if (profil == null) throw const PrinterException('Silakan login terlebih dahulu.');
   final pengaturan = await ref.read(pengaturanPrinterProvider.future);
   final footer = await ref.read(footerStrukProvider.future);
   final logo = await ref.read(logoStrukProvider(pengaturan.lebar).future);
+  final logoDika = await ref.read(logoDikaProvider(pengaturan.lebar).future);
   final builder = StrukBuilder(pengaturan.lebar);
-  return (builder, builder.bangun(IsiStruk(profil: profil, penjualan: p, footer: footer)), logo);
+  final isi = IsiStruk(profil: profil, penjualan: p, footer: footer, cetakUlang: cetakUlang && p.lunas);
+  return (builder, builder.bangun(isi), logo, logoDika);
 }
 
 /// Cetak transaksi ke printer terpilih. Mengembalikan true bila berhasil.
 /// Semua pesan (sukses/gagal/printer belum diatur) ditampilkan di sini.
-Future<bool> cetakTransaksi(BuildContext context, WidgetRef ref, Penjualan p, {bool diam = false}) async {
+Future<bool> cetakTransaksi(BuildContext context, WidgetRef ref, Penjualan p,
+    {bool diam = false, bool cetakUlang = false}) async {
   final pengaturan = await ref.read(pengaturanPrinterProvider.future);
   if (!pengaturan.adaPrinter) {
     if (context.mounted) {
@@ -53,8 +58,8 @@ Future<bool> cetakTransaksi(BuildContext context, WidgetRef ref, Penjualan p, {b
     return false;
   }
   try {
-    final (builder, baris, logo) = await susunStruk(ref, p);
-    await ref.read(printerServiceProvider).cetak(pengaturan.mac!, await builder.bytes(baris, logo: logo));
+    final (builder, baris, logo, logoDika) = await susunStruk(ref, p, cetakUlang: cetakUlang);
+    await ref.read(printerServiceProvider).cetak(pengaturan.mac!, await builder.bytes(baris, logo: logo, logoDika: logoDika));
     if (context.mounted && !diam) tampilPesan(context, 'Struk dicetak');
     return true;
   } catch (e) {
@@ -66,8 +71,8 @@ Future<bool> cetakTransaksi(BuildContext context, WidgetRef ref, Penjualan p, {b
 }
 
 /// Tampilkan pratinjau struk di layar (berguna tanpa printer)
-Future<void> pratinjauStruk(BuildContext context, WidgetRef ref, Penjualan p) async {
-  final (builder, baris, logo) = await susunStruk(ref, p);
+Future<void> pratinjauStruk(BuildContext context, WidgetRef ref, Penjualan p, {bool cetakUlang = false}) async {
+  final (builder, baris, logo, _) = await susunStruk(ref, p, cetakUlang: cetakUlang);
   if (!context.mounted) return;
   await tampilPratinjau(context, builder, baris, logo: logo);
 }
@@ -126,11 +131,18 @@ class KertasStruk extends StatelessWidget {
               ),
               const SizedBox(height: 8),
             ],
-            Text(
-              teks,
-              softWrap: false,
-              style: const TextStyle(fontFamily: 'monospace', fontSize: fontSize, height: 1.35, color: Colors.black87),
-            ),
+            for (final (i, bagian) in teks.split(StrukBuilder.penandaLogoPratinjau).indexed) ...[
+              if (i > 0)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Image.asset('assets/images/logo_dika.png', width: karakter * 7.6 * 0.19),
+                ),
+              Text(
+                bagian.replaceAll(RegExp(r'^\n|\n$'), ''),
+                softWrap: false,
+                style: const TextStyle(fontFamily: 'monospace', fontSize: fontSize, height: 1.35, color: Colors.black87),
+              ),
+            ],
           ],
         ),
       ),
