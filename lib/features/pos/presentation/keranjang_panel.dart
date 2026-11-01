@@ -477,7 +477,15 @@ class _PilihPelangganSheetState extends ConsumerState<_PilihPelangganSheet> {
               child: FutureBuilder<List<Pelanggan>>(
                 future: _hasil,
                 builder: (_, s) {
-                  if (s.hasError) return ErrorView(error: s.error!, onRetry: () => setState(() => _hasil = _muat()));
+                  if (s.hasError) {
+                    return ErrorView(
+                      error: s.error!,
+                      // badan setState berupa blok: bentuk panah mengembalikan Future dan ditolak Flutter
+                      onRetry: () => setState(() {
+                        _hasil = _muat();
+                      }),
+                    );
+                  }
                   if (!s.hasData) return const LoadingView();
                   final list = s.data!;
                   if (list.isEmpty) return const EmptyView(icon: Icons.person_search, pesan: 'Pelanggan tidak ditemukan');

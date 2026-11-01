@@ -163,9 +163,10 @@ DIKA dikembangkan oleh CV Sel Studio.</textarea>
       <tr><th>Izin</th><th>Alasan</th><th>Formulir khusus?</th></tr>
       <tr><td><code>INTERNET</code></td><td>Akses server DIKA</td><td>Tidak</td></tr>
       <tr><td><code>BLUETOOTH_CONNECT</code></td><td>Terhubung ke printer struk yang sudah dipasangkan (Android 12+)</td><td>Tidak</td></tr>
+      <tr><td><code>BLUETOOTH_SCAN</code> (<code>neverForLocation</code>, mulai 1.2.1+4)</td><td>Diwajibkan plugin printer di Android 12+ untuk semua panggilan Bluetooth. Tidak dipakai untuk lokasi; aplikasi tidak meminta izin lokasi.</td><td>Tidak</td></tr>
       <tr><td><code>BLUETOOTH</code>, <code>BLUETOOTH_ADMIN</code> (maxSdk 30)</td><td>Printer Bluetooth pada Android 11 ke bawah</td><td>Tidak</td></tr>
     </table>
-    <div class="catatan">Izin <code>BLUETOOTH_SCAN</code> dari plugin sengaja dibuang di manifest (<code>tools:node="remove"</code>) karena aplikasi hanya memilih printer dari perangkat yang sudah dipasangkan. Sudah diperiksa di merged manifest AAB 1.2.0+3: tidak ada.</div>
+    <div class="catatan"><b>Koreksi (2026-11-01):</b> di 1.2.0+3 izin <code>BLUETOOTH_SCAN</code> dibuang (<code>tools:node="remove"</code>). Ternyata plugin <code>print_bluetooth_thermal</code> di Android 12+ menolak semua panggilan Bluetooth tanpa izin itu, dan galatnya tampil sebagai "Bluetooth belum aktif". Akibatnya <b>1.2.0+3 tidak bisa mencetak di Android 12 ke atas</b> (di Android 11 tetap bisa). Di 1.2.1+4 izin dikembalikan dengan tanda <code>neverForLocation</code>; CONNECT dan SCAN satu kelompok "Perangkat sekitar", jadi pengguna hanya melihat satu dialog izin. Data safety tidak berubah (tidak ada data lokasi).</div>
   </div>
 
   <div class="card" id="tolak">

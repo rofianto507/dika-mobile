@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:print_bluetooth_thermal/print_bluetooth_thermal.dart';
@@ -8,9 +9,13 @@ import '../../../core/error/api_exception.dart';
 
 final printerServiceProvider = Provider<PrinterService>((ref) => PrinterService());
 
+/// Penyebab kegagalan yang bisa dipulihkan pengguna; menentukan tombol tindakan yang ditawarkan
+enum MasalahPrinter { lainnya, izinDitolak, izinPermanen, bluetoothMati }
+
 class PrinterException implements PesanSiapTampil {
   final String pesan;
-  const PrinterException(this.pesan);
+  final MasalahPrinter masalah;
+  const PrinterException(this.pesan, [this.masalah = MasalahPrinter.lainnya]);
 
   @override
   String get pesanTampil => pesan;
@@ -29,20 +34,56 @@ class PerangkatBluetooth {
 /// lewat Pengaturan Bluetooth Android). Semua kegagalan dilempar sebagai [PrinterException]
 /// dengan pesan yang bisa langsung ditampilkan.
 class PrinterService {
+  /// Izin runtime Android 12+ ("Perangkat sekitar"). Plugin printer mewajibkan keduanya: tanpa SCAN,
+  /// status Bluetooth pun dilaporkan mati. Di Android 11 ke bawah keduanya langsung dianggap diberikan.
+  static const _izinBluetooth = [Permission.bluetoothConnect, Permission.bluetoothScan];
+
   Future<void> _pastikanIzin() async {
-    // Android 12+ meminta izin BLUETOOTH_CONNECT saat runtime; di versi lama langsung granted
-    var status = await Permission.bluetoothConnect.status;
-    if (!status.isGranted) status = await Permission.bluetoothConnect.request();
-    if (status.isPermanentlyDenied) {
-      throw const PrinterException('Izin Bluetooth ditolak. Aktifkan di Pengaturan > Aplikasi > DIKA Kasir > Izin.');
+    var status = await _izinBluetooth.request();
+    final belum = _izinBluetooth.where((p) => !(status[p]?.isGranted ?? false)).toList();
+    if (belum.isNotEmpty) {
+      if (belum.any((p) => status[p]?.isPermanentlyDenied ?? false)) {
+        throw const PrinterException(
+            'Izin "Perangkat sekitar" ditolak. Buka Pengaturan izin aplikasi, lalu izinkan Perangkat sekitar.',
+            MasalahPrinter.izinPermanen);
+      }
+      throw const PrinterException(
+          'Izin "Perangkat sekitar" diperlukan untuk terhubung ke printer Bluetooth.', MasalahPrinter.izinDitolak);
     }
-    if (!status.isGranted) {
-      throw const PrinterException('Izin Bluetooth diperlukan untuk mencetak.');
-    }
+    // izin sudah lengkap, sehingga jawaban "tidak aktif" di sini benar-benar berarti Bluetooth HP mati
     if (!await PrintBluetoothThermal.bluetoothEnabled) {
-      throw const PrinterException('Bluetooth belum aktif. Nyalakan Bluetooth lalu coba lagi.');
+      throw const PrinterException('Bluetooth HP sedang mati. Nyalakan Bluetooth untuk memakai printer.', MasalahPrinter.bluetoothMati);
     }
   }
+
+  static const _kanal = MethodChannel('dika/bluetooth');
+
+  /// Tampilkan dialog resmi Android untuk menyalakan Bluetooth. true bila pengguna menyalakannya.
+  Future<bool> mintaNyalakanBluetooth() async {
+    try {
+      return await _kanal.invokeMethod<bool>('mintaNyalakan') ?? false;
+    } on Exception {
+      return false;
+    }
+  }
+
+  /// Buka Pengaturan Bluetooth HP (untuk memasangkan printer)
+  Future<void> bukaPengaturanBluetooth() async {
+    try {
+      await _kanal.invokeMethod<bool>('bukaPengaturan');
+    } on Exception {
+      // tidak ada tindakan cadangan
+    }
+  }
+
+  static const _statusBluetooth = EventChannel('dika/bluetooth/status');
+
+  /// Perubahan status Bluetooth HP dari siaran resmi Android: true saat sudah menyala penuh, false saat mati.
+  /// Mencakup dialog "Nyalakan Bluetooth" maupun panel cepat.
+  Stream<bool> perubahanBluetooth() => _statusBluetooth.receiveBroadcastStream().map((e) => e == true);
+
+  /// Buka halaman izin aplikasi (izin "Perangkat sekitar" yang ditolak permanen)
+  Future<void> bukaPengaturanIzin() => openAppSettings();
 
   Future<List<PerangkatBluetooth>> daftarTerpasang() async {
     await _pastikanIzin();

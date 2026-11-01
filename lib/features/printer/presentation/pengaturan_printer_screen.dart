@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -141,11 +143,69 @@ class _DaftarPerangkat extends ConsumerStatefulWidget {
   ConsumerState<_DaftarPerangkat> createState() => _DaftarPerangkatState();
 }
 
-class _DaftarPerangkatState extends ConsumerState<_DaftarPerangkat> {
-  late Future<List<PerangkatBluetooth>> _daftar = ref.read(printerServiceProvider).daftarTerpasang();
+class _DaftarPerangkatState extends ConsumerState<_DaftarPerangkat> with WidgetsBindingObserver {
+  late Future<List<PerangkatBluetooth>> _daftar = _muat();
+
+  /// Siaran status Bluetooth dari Android. Android butuh 1-2 detik untuk menyala setelah "Izinkan",
+  /// dan Bluetooth bisa juga dinyalakan dari panel cepat; begitu benar-benar menyala, daftar dimuat ulang.
+  StreamSubscription<bool>? _statusBt;
+
+  Future<List<PerangkatBluetooth>> _muat() => ref.read(printerServiceProvider).daftarTerpasang();
+
+  void _muatUlang() {
+    if (!mounted) return;
+    // badan setState harus blok: bentuk panah mengembalikan Future dan Flutter menolaknya (daftar tidak diperbarui)
+    setState(() {
+      _daftar = _muat();
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _statusBt = ref.read(printerServiceProvider).perubahanBluetooth().listen((_) => _muatUlang(), onError: (_) {});
+  }
+
+  @override
+  void dispose() {
+    _statusBt?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  // kembali dari Pengaturan (menyalakan Bluetooth, memasangkan printer, memberi izin): muat ulang otomatis
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) _muatUlang();
+  }
+
+  // setelah dialog ditutup, siaran status Bluetooth yang memuat ulang daftar begitu benar-benar menyala
+  Future<void> _nyalakanBluetooth() => ref.read(printerServiceProvider).mintaNyalakanBluetooth();
+
+  /// Tombol tindakan sesuai penyebab, ditambah "Coba lagi" untuk kasus lain
+  Widget _tindakan(Object galat) {
+    final layanan = ref.read(printerServiceProvider);
+    final masalah = galat is PrinterException ? galat.masalah : MasalahPrinter.lainnya;
+    final utama = switch (masalah) {
+      MasalahPrinter.bluetoothMati =>
+        FilledButton.icon(onPressed: _nyalakanBluetooth, icon: const Icon(Icons.bluetooth), label: const Text('Nyalakan Bluetooth')),
+      MasalahPrinter.izinPermanen =>
+        FilledButton.icon(onPressed: layanan.bukaPengaturanIzin, icon: const Icon(Icons.settings), label: const Text('Buka Pengaturan Izin')),
+      MasalahPrinter.izinDitolak =>
+        FilledButton.icon(onPressed: _muatUlang, icon: const Icon(Icons.lock_open), label: const Text('Izinkan Perangkat Sekitar')),
+      MasalahPrinter.lainnya => FilledButton.icon(onPressed: _muatUlang, icon: const Icon(Icons.refresh), label: const Text('Coba lagi')),
+    };
+    return _Pesan(
+      ikon: masalah == MasalahPrinter.bluetoothMati ? Icons.bluetooth_disabled : Icons.error_outline,
+      pesan: pesanError(galat),
+      tombol: [utama],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    final layanan = ref.read(printerServiceProvider);
     return SizedBox(
       height: MediaQuery.sizeOf(context).height * 0.6,
       child: Column(
@@ -160,34 +220,75 @@ class _DaftarPerangkatState extends ConsumerState<_DaftarPerangkat> {
             child: FutureBuilder<List<PerangkatBluetooth>>(
               future: _daftar,
               builder: (_, s) {
-                if (s.hasError) {
-                  return ErrorView(
-                    error: s.error!,
-                    onRetry: () => setState(() => _daftar = ref.read(printerServiceProvider).daftarTerpasang()),
-                  );
-                }
-                if (!s.hasData) return const LoadingView();
+                // saat memuat ulang FutureBuilder masih menyimpan galat lama; tampilkan indikator agar tombol tidak terkesan mati
+                if (s.connectionState != ConnectionState.done) return const LoadingView();
+                if (s.hasError) return _tindakan(s.error!);
                 final list = s.data!;
                 if (list.isEmpty) {
-                  return const EmptyView(
-                    icon: Icons.bluetooth_disabled,
-                    pesan: 'Belum ada perangkat yang dipasangkan.\nBuka Pengaturan > Bluetooth, pasangkan printer (PIN umumnya 0000 atau 1234), lalu kembali ke sini.',
+                  return _Pesan(
+                    ikon: Icons.bluetooth_searching,
+                    pesan: 'Belum ada perangkat yang dipasangkan.\nPasangkan printer di Pengaturan Bluetooth (PIN umumnya 0000 atau 1234), lalu kembali ke sini.',
+                    tombol: [
+                      FilledButton.icon(
+                        onPressed: layanan.bukaPengaturanBluetooth,
+                        icon: const Icon(Icons.settings_bluetooth),
+                        label: const Text('Buka Pengaturan Bluetooth'),
+                      ),
+                      OutlinedButton.icon(onPressed: _muatUlang, icon: const Icon(Icons.refresh), label: const Text('Muat ulang')),
+                    ],
                   );
                 }
-                return ListView.separated(
-                  itemCount: list.length,
-                  separatorBuilder: (_, _) => const Divider(height: 1),
-                  itemBuilder: (_, i) => ListTile(
-                    leading: const Icon(Icons.print_outlined),
-                    title: Text(list[i].nama),
-                    subtitle: Text(list[i].mac),
-                    onTap: () => Navigator.pop(context, list[i]),
-                  ),
+                return ListView(
+                  children: [
+                    for (final d in list) ...[
+                      ListTile(
+                        leading: const Icon(Icons.print_outlined),
+                        title: Text(d.nama),
+                        subtitle: Text(d.mac),
+                        onTap: () => Navigator.pop(context, d),
+                      ),
+                      const Divider(height: 1),
+                    ],
+                    // printer belum ada di daftar: pasangkan dulu tanpa menutup lembar ini
+                    ListTile(
+                      leading: const Icon(Icons.add_link),
+                      title: const Text('Printer tidak ada di daftar?'),
+                      subtitle: const Text('Pasangkan di Pengaturan Bluetooth, daftar dimuat ulang otomatis.'),
+                      onTap: layanan.bukaPengaturanBluetooth,
+                    ),
+                  ],
                 );
               },
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Pesan di tengah lembar dengan ikon dan satu atau beberapa tombol tindakan
+class _Pesan extends StatelessWidget {
+  final IconData ikon;
+  final String pesan;
+  final List<Widget> tombol;
+  const _Pesan({required this.ikon, required this.pesan, required this.tombol});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(ikon, size: 48, color: Theme.of(context).colorScheme.outline),
+            const SizedBox(height: 12),
+            Text(pesan, textAlign: TextAlign.center),
+            const SizedBox(height: 16),
+            for (final t in tombol) Padding(padding: const EdgeInsets.only(bottom: 8), child: t),
+          ],
+        ),
       ),
     );
   }
