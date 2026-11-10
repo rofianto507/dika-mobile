@@ -90,6 +90,7 @@ class KeranjangPanel extends ConsumerWidget {
     final hasil = await showModalBottomSheet<(String, int)>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true, // jangan menutupi status bar (jam/baterai)
       builder: (_) => _PilihMejaSheet(meja: k.meja ?? '', cover: k.cover),
     );
     if (hasil != null) ref.read(keranjangProvider.notifier).aturMeja(hasil.$1, hasil.$2);
@@ -396,46 +397,71 @@ class _PilihMejaSheet extends ConsumerStatefulWidget {
 class _PilihMejaSheetState extends ConsumerState<_PilihMejaSheet> {
   late String _meja = widget.meja;
   late int _cover = widget.cover;
+  String _cari = '';
 
+  /// Daftar meja bisa panjang: hanya daftar yang bergulir, jumlah tamu dan tombol Terapkan selalu terlihat
   @override
   Widget build(BuildContext context) {
     final meja = ref.watch(mejaProvider);
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text('Meja & jumlah tamu', style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 12),
-          meja.when(
-            loading: () => const LoadingView(),
-            error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(mejaProvider)),
-            data: (list) => list.isEmpty
-                ? const Text('Outlet belum memiliki data meja.')
-                : Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.viewInsetsOf(context).bottom),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('Meja & jumlah tamu', style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 12),
+            Flexible(
+              child: meja.when(
+                loading: () => const LoadingView(),
+                error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(mejaProvider)),
+                data: (list) {
+                  if (list.isEmpty) return const Text('Outlet belum memiliki data meja.');
+                  final kata = _cari.trim().toLowerCase();
+                  final tampil = kata.isEmpty ? list : list.where((m) => m.nama.toLowerCase().contains(kata)).toList();
+                  return Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      ChoiceChip(label: const Text('Tanpa meja'), selected: _meja.isEmpty, onSelected: (_) => setState(() => _meja = '')),
-                      for (final m in list)
-                        ChoiceChip(label: Text(m.nama), selected: _meja == m.nama, onSelected: (_) => setState(() => _meja = m.nama)),
+                      if (list.length > 12) ...[
+                        TextField(
+                          decoration: const InputDecoration(hintText: 'Cari meja', prefixIcon: Icon(Icons.search), isDense: true),
+                          onChanged: (v) => setState(() => _cari = v),
+                        ),
+                        const SizedBox(height: 8),
+                      ],
+                      Flexible(
+                        child: SingleChildScrollView(
+                          child: Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              ChoiceChip(label: const Text('Tanpa meja'), selected: _meja.isEmpty, onSelected: (_) => setState(() => _meja = '')),
+                              for (final m in tampil)
+                                ChoiceChip(label: Text(m.nama), selected: _meja == m.nama, onSelected: (_) => setState(() => _meja = m.nama)),
+                            ],
+                          ),
+                        ),
+                      ),
                     ],
-                  ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              const Text('Jumlah tamu (cover)'),
-              const Spacer(),
-              IconButton(onPressed: _cover > 0 ? () => setState(() => _cover--) : null, icon: const Icon(Icons.remove_circle_outline)),
-              Text('$_cover', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-              IconButton(onPressed: () => setState(() => _cover++), icon: const Icon(Icons.add_circle_outline)),
-            ],
-          ),
-          const SizedBox(height: 12),
-          FilledButton(onPressed: () => Navigator.pop(context, (_meja, _cover)), child: const Text('Terapkan')),
-        ],
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                const Expanded(child: Text('Jumlah tamu (cover)', overflow: TextOverflow.ellipsis)),
+                IconButton(onPressed: _cover > 0 ? () => setState(() => _cover--) : null, icon: const Icon(Icons.remove_circle_outline)),
+                Text('$_cover', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                IconButton(onPressed: () => setState(() => _cover++), icon: const Icon(Icons.add_circle_outline)),
+              ],
+            ),
+            const SizedBox(height: 12),
+            FilledButton(onPressed: () => Navigator.pop(context, (_meja, _cover)), child: const Text('Terapkan')),
+          ],
+        ),
       ),
     );
   }
